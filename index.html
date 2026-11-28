@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEM SSMI Portal | Sistem Penilaian & Insight SDM</title>
+  
+  <!-- Font Modern: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ================= LOGIN SCREEN OVERLAY ================= -->
+  <div id="login-modal" class="login-overlay hidden">
+    <div class="login-card">
+      <div class="login-header-banner">
+        <div style="width: 44px; height: 44px; background: rgba(255,255,255,0.2); border-radius: 12px; margin: 0 auto 0.75rem; display: flex; align-items: center; justify-content: center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <h2 style="font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;">BEM SSMI Portal</h2>
+        <p style="font-size: 0.8rem; opacity: 0.9; margin-top: 0.25rem;">Sistem Evaluasi Pengurus & Penilaian Kinerja Bulanan</p>
+      </div>
+
+      <div class="login-body">
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Email Kampus Mahasiswa</label>
+          <input type="email" id="login-email-input" class="clean-input" style="width: 100%;" placeholder="nama.nim@apps.kampus.ac.id">
+        </div>
+
+        <button onclick="handleManualLogin()" class="btn-clean btn-clean-primary" style="width: 100%; justify-content: center; padding: 0.7rem; font-size: 0.85rem;">
+          Masuk ke Portal
+        </button>
+
+        <div style="text-align: center; font-size: 0.72rem; color: var(--text-subtle); margin: 0.25rem 0;">
+          — ATAU PILIH ROLE DEMO UNTUK PENGUJIAN CEPAT —
+        </div>
+
+        <div class="quick-accounts-box">
+          <div style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Pilih Akun Penguji (4 Role):</div>
+          
+          <button onclick="quickLogin('kadiv_internal')" class="quick-acc-btn">
+            <div>
+              <strong style="color: var(--primary-terracotta);">Ketua Divisi Internal (Anda)</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">Akses penuh: 11 divisi, Kas &amp; Kalender</div>
+            </div>
+            <span>👑</span>
+          </button>
+
+          <button onclick="quickLogin('garda_eksternal')" class="quick-acc-btn">
+            <div>
+              <strong>Garda — Divisi Eksternal</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">Menilai kolom Garda khusus Divisi Eksternal</div>
+            </div>
+            <span>🛡️</span>
+          </button>
+
+          <button onclick="quickLogin('garda_riset')" class="quick-acc-btn">
+            <div>
+              <strong>Garda — Divisi Riset &amp; Teknologi</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">Menilai kolom Garda khusus Divisi Riset &amp; Teknologi</div>
+            </div>
+            <span>🛡️</span>
+          </button>
+
+          <button onclick="quickLogin('garda_akademik')" class="quick-acc-btn">
+            <div>
+              <strong>Garda — Divisi Akademik &amp; Prestasi</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">Menilai kolom Garda khusus Divisi Akademik</div>
+            </div>
+            <span>🛡️</span>
+          </button>
+
+          <button onclick="quickLogin('kadiv_media')" class="quick-acc-btn">
+            <div>
+              <strong>Ketua Divisi Media Branding</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">Menilai &amp; pantau rekap Divisi Media Branding</div>
+            </div>
+            <span>🎨</span>
+          </button>
+
+          <button onclick="quickLogin('staff_media')" class="quick-acc-btn">
+            <div>
+              <strong>Staff Biasa (Peer Evaluation)</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">Mengisi Peer Evaluation rekan satu divisi (Media)</div>
+            </div>
+            <span>👥</span>
+          </button>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ================= TOP NAVBAR ================= -->
+  <header class="top-navbar">
+    <div class="nav-left">
+      <a href="#" class="brand-container">
+        <div class="brand-icon-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="brand-title">BEM <span>SSMI</span> PORTAL</div>
+      </a>
+    </div>
+
+    <div class="nav-right">
+      
+      <!-- Pemilih Bulan Penilaian -->
+      <div style="display: flex; align-items: center; gap: 0.4rem; background: var(--bg-page); padding: 0.25rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-color);">
+        <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Bulan:</span>
+        <select id="select-active-month" onchange="changeEvaluationMonth(this.value)" class="clean-select" style="padding: 0.2rem 0.5rem; font-size: 0.78rem; font-weight: 700; border: none; background: transparent;">
+          <option value="Bulan 1 (Oktober)">Bulan 1 (Oktober)</option>
+          <option value="Bulan 2 (November)" selected>Bulan 2 (November)</option>
+          <option value="Bulan 3 (Desember)">Bulan 3 (Desember)</option>
+          <option value="Bulan 4 (Januari)">Bulan 4 (Januari)</option>
+        </select>
+      </div>
+
+      <div class="nav-actions">
+        <button onclick="exportDataExcel()" title="Ekspor Data Excel" class="icon-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button onclick="resetDemoData()" title="Reset Data Demo" class="icon-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+
+      <!-- User Profile Widget (Klik untuk logout/ganti akun) -->
+      <div class="user-profile-widget" onclick="showLoginModal()" title="Klik untuk berganti akun / login">
+        <div class="user-avatar-circle" id="user-avatar-display">IP</div>
+        <div class="user-meta">
+          <div class="user-name" id="user-name-display">Ketua Divisi Internal</div>
+          <div class="user-role" id="user-role-display">Internal dan Pengembangan</div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-subtle)" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= APP CONTAINER ================= -->
+  <div class="app-container">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-search-box">
+        <input type="text" id="sidebar-quick-search" oninput="handleSidebarSearch(this.value)" placeholder="Cari anggota / divisi..." class="sidebar-search-input">
+        <svg class="sidebar-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+
+      <nav class="sidebar-nav-list">
+        <div class="sidebar-section-title">Menu Utama</div>
+        
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Beranda & Analitik
+        </button>
+
+        <button onclick="switchTab('members')" id="nav-members" class="sidebar-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span id="label-menu-penilaian">Form Penilaian Anggota</span>
+        </button>
+
+        <button onclick="switchTab('cashflow')" id="nav-cashflow" class="sidebar-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="7" y1="15" x2="7.01" y2="15"/><line x1="11" y1="15" x2="13" y2="15"/></svg>
+          Kas &amp; Cashflow
+        </button>
+
+        <button onclick="switchTab('kalender')" id="nav-kalender" class="sidebar-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Kalender Kegiatan
+        </button>
+
+        <div class="sidebar-section-title" style="margin-top: 1rem;">Hak Akses Anda</div>
+        <div id="user-access-badge" style="padding: 0.65rem 0.85rem; background: var(--primary-terracotta-light); border-radius: 8px; font-size: 0.75rem; color: var(--primary-terracotta); font-weight: 700; line-height: 1.4;">
+          👑 Ketua Divisi Internal: Menilai divisi Internal & pantau seluruh 11 divisi.
+        </div>
+      </nav>
+    </aside>
+
+    <!-- MAIN VIEW AREA -->
+    <main class="main-content">
+
+      <!-- ================= NOTIFIKASI KUNING PORTAL ================= -->
+      <div class="portal-notice-banner">
+        <div class="portal-notice-content">
+          <span class="portal-notice-badge">Pemberitahuan</span>
+          <span id="notice-text">
+            Periode Penilaian <strong>Bulan 2 (November)</strong> sedang berlangsung. Anggota dinilai oleh <strong>Ketua Divisi (50%)</strong>, <strong>Garda (30%)</strong>, &amp; <strong>Peer Evaluation (20%)</strong>.
+          </span>
+        </div>
+        <button onclick="switchTab('members')" class="btn-clean btn-clean-primary" style="font-size: 0.78rem; padding: 0.4rem 0.8rem; white-space: nowrap;">
+          Buka Penilaian Anggota
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: BERANDA & ANALITIK ================= -->
+      <section id="tab-dashboard">
+        
+        <!-- ROW 1: 4 STATS CARDS -->
+        <div class="stats-tape-row" style="margin-bottom: 1.25rem;">
+          <div class="stat-box-clean">
+            <div class="stat-circle-icon" style="background: var(--primary-terracotta-light); color: var(--primary-terracotta);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <div class="stat-val-clean" id="metric-total-members">18</div>
+              <div class="stat-label-clean">Total Anggota dalam Pantauan</div>
+            </div>
+          </div>
+
+          <div class="stat-box-clean">
+            <div class="stat-circle-icon" style="background: var(--accent-emerald-light); color: var(--accent-emerald);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <div class="stat-val-clean" id="metric-avg-score">84.2</div>
+              <div class="stat-label-clean" id="metric-avg-predicate">Rata-rata Skor Gabungan</div>
+            </div>
+          </div>
+
+          <div class="stat-box-clean">
+            <div class="stat-circle-icon" style="background: var(--accent-amber-light); color: var(--accent-amber);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div>
+              <div class="stat-val-clean" id="metric-high-performers">14</div>
+              <div class="stat-label-clean">High Performer (Predikat S/A)</div>
+            </div>
+          </div>
+
+          <div class="stat-box-clean">
+            <div class="stat-circle-icon" style="background: #FEE2E2; color: #DC2626;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div>
+              <div class="stat-val-clean" id="metric-needs-attention">2</div>
+              <div class="stat-label-clean">Perlu Hearing 1-on-1 (C/D)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 2: DASHBOARD MAIN TWO-COLUMN -->
+        <div class="dashboard-grid">
+          
+          <!-- LEFT COLUMN: GRAFIK DIVISI + EXECUTIVE SUMMARY -->
+          <div class="content-column-left">
+            
+            <!-- Card 1: Grafik 11 Divisi -->
+            <div class="clean-card">
+              <div class="card-header-clean">
+                <div class="card-title-clean">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary-terracotta)" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  Perbandingan Skor Rata-rata per Divisi
+                </div>
+                <span id="badge-chart-info" style="font-size: 0.75rem; color: var(--text-muted); background: var(--bg-page); padding: 0.2rem 0.5rem; border-radius: 4px;">Skala 0 - 100</span>
+              </div>
+              <div style="height: 250px;">
+                <canvas id="chartDivisionScores"></canvas>
+              </div>
+            </div>
+
+            <!-- Card 2: Pengumuman & Insight Evaluasi HR -->
+            <div class="clean-card">
+              <div class="card-header-clean">
+                <div class="card-title-clean">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary-terracotta)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  Diagnosis Strategis Divisi Internal & Pengembangan
+                </div>
+                <a onclick="generateFreshInsights()" class="card-link-clean">Perbarui Analisis</a>
+              </div>
+              <div id="dashboard-insights-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN: JADWAL & AGENDA -->
+          <div class="content-column-right">
+            
+            <div class="clean-card">
+              <div class="card-header-clean">
+                <div class="card-title-clean">Agenda Kegiatan Terdekat</div>
+                <button onclick="switchTab('kalender')" class="btn-clean btn-clean-outline" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;">Buka Kalender →</button>
+              </div>
+              <div id="dashboard-upcoming-events">
+                <!-- Populated dynamically from state.events -->
+              </div>
+            </div>
+
+            <!-- Card Distribusi Predikat (Donut) -->
+            <div class="clean-card">
+              <div class="card-header-clean">
+                <div class="card-title-clean">Komposisi Predikat Mutu</div>
+              </div>
+              <div style="height: 180px;">
+                <canvas id="chartGradeDistribution"></canvas>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 2: DATA PENGURUS & FORM PENILAIAN DUAL EVALUATOR ================= -->
+      <section id="tab-members" style="display: none;">
+        
+        <div class="clean-card" style="margin-bottom: 1.25rem;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div style="flex: 1; min-width: 250px; max-width: 380px;">
+              <input type="text" id="search-input" oninput="renderMembersTable()" placeholder="Cari nama anggota, NIM, jabatan..." class="clean-input" style="width: 100%;">
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+              <select id="filter-division" onchange="renderMembersTable()" class="clean-select">
+                <option value="ALL">Semua Divisi</option>
+                <option value="BPH">BPH</option>
+                <option value="Internal dan Pengembangan">Internal dan Pengembangan</option>
+                <option value="Eksternal">Eksternal</option>
+                <option value="Bisnis dan Kemitraan">Bisnis dan Kemitraan</option>
+                <option value="Media Branding">Media Branding</option>
+                <option value="Riset dan Teknologi">Riset dan Teknologi</option>
+                <option value="Advokasi Kesejahteraan Mahasiswa">Advokasi Kesejahteraan Mahasiswa</option>
+                <option value="Akademik dan Prestasi">Akademik dan Prestasi</option>
+                <option value="Pengembangan Sumberdaya Mahasiswa dan Karir">Pengembangan Sumberdaya Mahasiswa dan Karir</option>
+                <option value="Olahraga dan Seni">Olahraga dan Seni</option>
+                <option value="Sosial Politik">Sosial Politik</option>
+              </select>
+
+              <select id="filter-status" onchange="renderMembersTable()" class="clean-select">
+                <option value="ALL">Status Nilai: Semua</option>
+                <option value="COMPLETE">Lengkap (Kadiv, Garda & Peer)</option>
+                <option value="PARTIAL">Belum Lengkap</option>
+              </select>
+
+              <button onclick="openAddMemberModal()" class="btn-clean btn-clean-primary" id="btn-tambah-anggota">
+                + Tambah Anggota
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container-clean">
+          <table class="table-clean">
+            <thead>
+              <tr>
+                <th>Nama Anggota</th>
+                <th>Divisi &amp; Jabatan</th>
+                <th style="text-align: center;">Kadiv (50%)</th>
+                <th style="text-align: center;">Garda (30%)</th>
+                <th style="text-align: center;">Peer (20%)</th>
+                <th style="text-align: center;">Skor Akhir</th>
+                <th style="text-align: center; min-width: 120px;">Tren (Okt–Jan)</th>
+                <th style="text-align: center;">Predikat</th>
+                <th style="text-align: center;">Status</th>
+                <th style="text-align: right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="members-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="members-empty-state" style="display: none; padding: 3rem; text-align: center; background: #FFFFFF; border-radius: 12px; margin-top: 1rem; border: 1px solid var(--border-color);">
+          <p style="font-weight: 700; color: var(--text-main);">Tidak ada anggota yang cocok dengan filter atau hak akses Anda.</p>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 5: KAS & CASHFLOW ================= -->
+      <section id="tab-cashflow" style="display: none;">
+
+        <!-- Summary Stat Cards -->
+        <div class="kas-summary-grid">
+          <div class="kas-stat-card">
+            <div class="stat-circle-icon" style="background: var(--accent-emerald-light); color: var(--accent-emerald);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Pemasukan</div>
+              <div class="stat-val-clean amount-in" id="cashflow-total-in" style="font-size: 1.3rem;">Rp0</div>
+            </div>
+          </div>
+
+          <div class="kas-stat-card">
+            <div class="stat-circle-icon" style="background: #FEE2E2; color: #DC2626;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Pengeluaran</div>
+              <div class="stat-val-clean amount-out" id="cashflow-total-out" style="font-size: 1.3rem;">Rp0</div>
+            </div>
+          </div>
+
+          <div class="kas-stat-card" style="border-color: var(--primary-terracotta-border);">
+            <div class="stat-circle-icon" style="background: var(--primary-terracotta-light); color: var(--primary-terracotta);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Saldo Kas Aktif</div>
+              <div class="stat-val-clean amount-saldo" id="cashflow-saldo" style="font-size: 1.3rem;">Rp0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Cashflow Transaksi -->
+        <div class="clean-card" style="margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">Arus Kas BEM SSMI</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">Catatan pemasukan &amp; pengeluaran operasional dengan saldo berjalan otomatis.</p>
+            </div>
+            <button onclick="openAddTransaksiModal()" class="btn-clean btn-clean-primary" id="btn-tambah-transaksi">+ Tambah Transaksi</button>
+          </div>
+
+          <div class="table-container-clean">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th style="width: 44px;">No</th>
+                  <th>Tanggal</th>
+                  <th>Kegiatan / Keperluan</th>
+                  <th style="text-align: right;">Pemasukan</th>
+                  <th style="text-align: right;">Pengeluaran</th>
+                  <th style="text-align: right;">Saldo</th>
+                  <th>Keterangan</th>
+                  <th style="text-align: center; width: 60px;">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="cashflow-table-body">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabel Iuran Kas Bulanan -->
+        <div class="clean-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">Uang Kas Anggota — 10K per Bulan</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">Tracking kepatuhan bayar iuran kas bulanan setiap pengurus BEM SSMI.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <span style="font-size: 0.75rem; font-weight: 700; background: var(--primary-terracotta-light); color: var(--primary-terracotta); padding: 0.35rem 0.75rem; border-radius: 999px;">Rp10.000 / bulan</span>
+              <button onclick="openJarkomanModal()" id="btn-jarkoman-kas" class="btn-clean btn-clean-primary" style="font-size: 0.78rem; padding: 0.45rem 0.85rem;">
+                📢 Buat Jarkoman WA
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container-clean" style="overflow-x: auto;">
+            <table class="table-clean" style="min-width: 870px;">
+              <thead>
+                <tr>
+                  <th style="width: 36px;">No</th>
+                  <th style="min-width: 160px;">Nama Pengurus</th>
+                  <th style="text-align: center;">Feb</th>
+                  <th style="text-align: center;">Mar</th>
+                  <th style="text-align: center;">Apr</th>
+                  <th style="text-align: center;">Mei</th>
+                  <th style="text-align: center;">Jun</th>
+                  <th style="text-align: center;">Jul</th>
+                  <th style="text-align: center;">Agu</th>
+                  <th style="text-align: center;">Sep</th>
+                  <th style="text-align: center;">Okt</th>
+                  <th style="text-align: center;">Nov</th>
+                  <th style="text-align: right; min-width: 120px;">Total Bayar</th>
+                </tr>
+              </thead>
+              <tbody id="iuran-table-body">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 6: KALENDER KEGIATAN ================= -->
+      <section id="tab-kalender" style="display: none;">
+
+        <div class="calendar-wrapper">
+          <div class="calendar-nav-header">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <button onclick="prevMonth()" class="icon-btn" title="Bulan Sebelumnya">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <h2 id="calendar-month-year-title" class="calendar-month-title">November 2026</h2>
+              <button onclick="nextMonth()" class="icon-btn" title="Bulan Selanjutnya">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div style="display: flex; gap: 0.65rem; align-items: center;">
+              <button onclick="goToToday()" class="btn-clean btn-clean-outline" style="font-size: 0.78rem;">Hari Ini</button>
+              <button onclick="openAddEventModal(null)" class="btn-clean btn-clean-primary" id="btn-tambah-event">+ Tambah Kegiatan</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 0.65rem 1.5rem; background: #F8FAFC; border-bottom: 1px solid var(--border-color); font-size: 0.72rem; font-weight: 700;">
+            <span style="display: flex; align-items: center; gap: 0.4rem; color: #1E40AF;"><span style="width: 10px; height: 10px; background: #3B82F6; border-radius: 50%; display: inline-block;"></span> Rapat / Pleno</span>
+            <span style="display: flex; align-items: center; gap: 0.4rem; color: #991B1B;"><span style="width: 10px; height: 10px; background: #EF4444; border-radius: 50%; display: inline-block;"></span> Deadline KPI</span>
+            <span style="display: flex; align-items: center; gap: 0.4rem; color: #065F46;"><span style="width: 10px; height: 10px; background: #10B981; border-radius: 50%; display: inline-block;"></span> Kegiatan / Proker</span>
+            <span style="display: flex; align-items: center; gap: 0.4rem; color: #475569;"><span style="width: 10px; height: 10px; background: #64748B; border-radius: 50%; display: inline-block;"></span> Lainnya</span>
+          </div>
+
+          <div class="calendar-grid">
+            <div class="cal-day-name">Sen</div>
+            <div class="cal-day-name">Sel</div>
+            <div class="cal-day-name">Rab</div>
+            <div class="cal-day-name">Kam</div>
+            <div class="cal-day-name">Jum</div>
+            <div class="cal-day-name">Sab</div>
+            <div class="cal-day-name">Min</div>
+          </div>
+          <div id="calendar-cells-grid" class="calendar-grid">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <div class="clean-card" style="margin-top: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+              <h3 id="selected-date-title" style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">Agenda Hari Ini</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">Klik tanggal di kalender untuk lihat agenda. Tombol + untuk tambah event di tanggal terpilih.</p>
+            </div>
+            <button onclick="openAddEventModal(state.selectedDate)" class="btn-clean btn-clean-outline" style="font-size: 0.78rem;">+ Tambah di Tanggal Ini</button>
+          </div>
+          <div id="events-list-container"></div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- ================= MODAL: INPUT PENILAIAN ANGGOTA ================= -->
+  <div id="evaluation-modal" class="clean-modal-backdrop hidden">
+    <div class="clean-modal-card">
+      <div class="clean-modal-header">
+        <div>
+          <div id="eval-role-badge" style="font-size: 0.7rem; font-weight: 800; color: var(--primary-terracotta); text-transform: uppercase;">FORM PENILAIAN KETUA DIVISI</div>
+          <h3 id="eval-member-name" style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">Nama Pengurus</h3>
+          <p id="eval-member-sub" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">Divisi • NIM</p>
+        </div>
+        <button onclick="closeEvaluationModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+
+      <div style="padding: 1.5rem; overflow-y: auto; flex: 1;">
+        <input type="hidden" id="eval-member-id">
+        <input type="hidden" id="eval-evaluator-type"> <!-- 'kadiv' atau 'pic' -->
+
+        <!-- Score Preview -->
+        <div style="background: var(--primary-terracotta-light); border: 1px solid var(--primary-terracotta-border); border-radius: 12px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--primary-terracotta);" id="label-score-preview-title">SKOR DARI ANDA</div>
+            <div id="eval-preview-score" style="font-size: 2rem; font-weight: 800; color: var(--primary-terracotta); line-height: 1.1;">0.0</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Predikat</div>
+            <div id="eval-preview-grade" style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">-</div>
+          </div>
+        </div>
+
+        <!-- 4 Range Sliders -->
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem;">
+              <span>1. Kedisiplinan & Komitmen (25%)</span>
+              <strong id="label-score-discipline" style="color: var(--primary-terracotta);">80 / 100</strong>
+            </div>
+            <input type="range" min="20" max="100" step="1" id="input-score-discipline" oninput="updateEvalCalculations()">
+          </div>
+
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem;">
+              <span>2. Kualitas Kinerja & Eksekusi (30%)</span>
+              <strong id="label-score-performance" style="color: var(--primary-terracotta);">80 / 100</strong>
+            </div>
+            <input type="range" min="20" max="100" step="1" id="input-score-performance" oninput="updateEvalCalculations()">
+          </div>
+
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem;">
+              <span>3. Komunikasi & Kerjasama (25%)</span>
+              <strong id="label-score-teamwork" style="color: var(--primary-terracotta);">80 / 100</strong>
+            </div>
+            <input type="range" min="20" max="100" step="1" id="input-score-teamwork" oninput="updateEvalCalculations()">
+          </div>
+
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem;">
+              <span>4. Kepemimpinan & Adaptasi (20%)</span>
+              <strong id="label-score-leadership" style="color: var(--primary-terracotta);">80 / 100</strong>
+            </div>
+            <input type="range" min="20" max="100" step="1" id="input-score-leadership" oninput="updateEvalCalculations()">
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.25rem;">
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Kekuatan Utama Anggota</label>
+            <input type="text" id="eval-strengths" class="clean-input" style="width: 100%;" placeholder="Kelebihan dan kontribusi positif anggota...">
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Aspek Perlu Ditingkatkan</label>
+            <input type="text" id="eval-improvements" class="clean-input" style="width: 100%;" placeholder="Catatan perbaikan komitmen/kinerja...">
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Catatan Khusus Penilai</label>
+            <textarea id="eval-notes" class="clean-input" rows="2" style="width: 100%;" placeholder="Catatan evaluasi bulanan..."></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="clean-modal-footer">
+        <button onclick="closeEvaluationModal()" class="btn-clean btn-clean-outline">Batal</button>
+        <button onclick="saveEvaluation()" class="btn-clean btn-clean-primary">Simpan Penilaian Bulan Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: RAPOR DETAIL PENGURUS (DUAL COMPARISON) ================= -->
+  <div id="detail-modal" class="clean-modal-backdrop hidden">
+    <div class="clean-modal-card" style="max-width: 760px;">
+      <div class="clean-modal-header">
+        <div>
+          <h3 id="detail-name" style="font-size: 1.2rem; font-weight: 700;">Nama Lengkap</h3>
+          <p id="detail-sub" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">Divisi • NIM</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="printMemberReport()" class="btn-clean btn-clean-outline" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">🖨️ Cetak</button>
+          <button onclick="closeDetailModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+      </div>
+
+      <div style="padding: 1.5rem; overflow-y: auto; flex: 1;">
+        
+        <!-- Score Overview (Kadiv vs PIC vs Gabungan) -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; text-align: center;">
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem;">
+            <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 700;">NILAI KETUA DIVISI</div>
+            <div id="detail-score-kadiv" style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">-</div>
+          </div>
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem;">
+            <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 700;">NILAI GARDA</div>
+            <div id="detail-score-pic" style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">-</div>
+          </div>
+          <div style="background: var(--primary-terracotta-light); border: 1px solid var(--primary-terracotta-border); border-radius: 8px; padding: 0.85rem;">
+            <div style="font-size: 0.7rem; color: var(--primary-terracotta); font-weight: 800;">SKOR GABUNGAN</div>
+            <div id="detail-score-combined" style="font-size: 1.5rem; font-weight: 800; color: var(--primary-terracotta); margin-top: 0.2rem;">-</div>
+          </div>
+        </div>
+
+        <!-- Radar Chart -->
+        <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.5rem;">
+            <span>Radar Keseimbangan 4 Pilar KPI</span>
+            <span style="color: var(--text-muted); font-weight: 500;">Biru: Penilaian Kadiv | Terracotta: Penilaian Garda</span>
+          </div>
+          <div style="height: 220px;">
+            <canvas id="memberRadarChart"></canvas>
+            </div>
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+              <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">Tren Performa Bulanan (Okt - Jan)</div>
+              <div style="height: 170px;">
+                <canvas id="chartMemberTrend"></canvas>
+              </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="padding: 0.85rem 1rem; background: #ECFDF5; border-radius: 8px; border: 1px solid #A7F3D0;">
+            <div style="font-size: 0.75rem; font-weight: 700; color: #065F46;">KEKUATAN UTAMA</div>
+            <p id="detail-strengths" style="font-size: 0.82rem; color: #047857; margin-top: 0.2rem;">-</p>
+          </div>
+
+          <div style="padding: 0.85rem 1rem; background: #FFFBEB; border-radius: 8px; border: 1px solid #FDE68A;">
+            <div style="font-size: 0.75rem; font-weight: 700; color: #92400E;">AREA PERLU DITINGKATKAN</div>
+            <p id="detail-improvements" style="font-size: 0.82rem; color: #B45309; margin-top: 0.2rem;">-</p>
+          </div>
+
+          <div style="padding: 1rem; background: var(--primary-terracotta-light); border-radius: 8px; border: 1px solid var(--primary-terracotta-border);">
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--primary-terracotta);">REKOMENDASI & INSIGHT EVALUASI</div>
+            <p id="detail-roadmap" style="font-size: 0.82rem; color: var(--text-main); margin-top: 0.25rem; line-height: 1.5; font-weight: 500;">-</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="clean-modal-footer">
+        <button onclick="closeDetailModal()" class="btn-clean btn-clean-outline">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAMBAH ANGGOTA ================= -->
+  <div id="add-member-modal" class="clean-modal-backdrop hidden">
+    <div class="clean-modal-card" style="max-width: 500px;">
+      <div class="clean-modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 700;">Tambah Pengurus BEM SSMI</h3>
+        <button onclick="closeAddMemberModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+
+      <form id="form-add-member" onsubmit="handleAddMember(event)" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Nama Lengkap *</label>
+          <input type="text" id="new-name" required placeholder="Contoh: Muhammad Rayhan" class="clean-input" style="width: 100%;">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">NIM *</label>
+            <input type="text" id="new-nim" required placeholder="2310511099" class="clean-input" style="width: 100%;">
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Angkatan</label>
+            <input type="text" id="new-batch" placeholder="2023" class="clean-input" style="width: 100%;">
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Divisi *</label>
+          <select id="new-division" required class="clean-select" style="width: 100%;">
+            <option value="BPH">BPH</option>
+            <option value="Internal dan Pengembangan">Internal dan Pengembangan</option>
+            <option value="Eksternal">Eksternal</option>
+            <option value="Bisnis dan Kemitraan">Bisnis dan Kemitraan</option>
+            <option value="Media Branding">Media Branding</option>
+            <option value="Riset dan Teknologi">Riset dan Teknologi</option>
+            <option value="Advokasi Kesejahteraan Mahasiswa">Advokasi Kesejahteraan Mahasiswa</option>
+            <option value="Akademik dan Prestasi">Akademik dan Prestasi</option>
+            <option value="Pengembangan Sumberdaya Mahasiswa dan Karir">Pengembangan Sumberdaya Mahasiswa dan Karir</option>
+            <option value="Olahraga dan Seni">Olahraga dan Seni</option>
+            <option value="Sosial Politik">Sosial Politik</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Jabatan / Role</label>
+          <input type="text" id="new-role" placeholder="Staff Muda / Koordinator Sie" class="clean-input" style="width: 100%;">
+        </div>
+
+        <div style="margin-top: 0.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" onclick="closeAddMemberModal()" class="btn-clean btn-clean-outline">Batal</button>
+          <button type="submit" class="btn-clean btn-clean-primary">Simpan Pengurus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAMBAH TRANSAKSI KAS ================= -->
+  <div id="add-transaksi-modal" class="clean-modal-backdrop hidden">
+    <div class="clean-modal-card" style="max-width: 480px;">
+      <div class="clean-modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 700;">Tambah Transaksi Kas BEM</h3>
+        <button onclick="closeAddTransaksiModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+      <form id="form-add-transaksi" onsubmit="handleAddTransaksi(event)" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Nama Kegiatan / Keperluan *</label>
+          <input type="text" id="transaksi-kegiatan" required placeholder="Contoh: SSMI Graduation Batch IV" class="clean-input" style="width: 100%;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Jenis *</label>
+            <select id="transaksi-jenis" class="clean-select" style="width: 100%;">
+              <option value="pemasukan">Pemasukan (+)</option>
+              <option value="pengeluaran">Pengeluaran (-)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Nominal (Rp) *</label>
+            <input type="number" id="transaksi-nominal" required min="1000" step="1000" placeholder="100000" class="clean-input" style="width: 100%;">
+          </div>
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Tanggal</label>
+          <input type="date" id="transaksi-tanggal" class="clean-input" style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Keterangan</label>
+          <input type="text" id="transaksi-keterangan" placeholder="Contoh: kas so far / pickup kureng" class="clean-input" style="width: 100%;">
+        </div>
+        <div style="margin-top: 0.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" onclick="closeAddTransaksiModal()" class="btn-clean btn-clean-outline">Batal</button>
+          <button type="submit" class="btn-clean btn-clean-primary">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAMBAH EVENT KALENDER ================= -->
+  <div id="add-event-modal" class="clean-modal-backdrop hidden">
+    <div class="clean-modal-card" style="max-width: 480px;">
+      <div class="clean-modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 700;">Tambah Kegiatan di Kalender</h3>
+        <button onclick="closeAddEventModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+      <form id="form-add-event" onsubmit="handleAddEvent(event)" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Judul Kegiatan *</label>
+          <input type="text" id="event-judul" required placeholder="Contoh: Pleno Tengah Tahun BEM SSMI" class="clean-input" style="width: 100%;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Tanggal *</label>
+            <input type="date" id="event-tanggal" required class="clean-input" style="width: 100%;">
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Waktu</label>
+            <input type="time" id="event-waktu" class="clean-input" style="width: 100%;">
+          </div>
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Kategori</label>
+          <select id="event-kategori" class="clean-select" style="width: 100%;">
+            <option value="Rapat">Rapat / Pleno</option>
+            <option value="Deadline KPI">Deadline KPI</option>
+            <option value="Kegiatan">Kegiatan / Proker</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.25rem;">Lokasi / Keterangan</label>
+          <input type="text" id="event-deskripsi" placeholder="Contoh: Ruang BEM SSMI Lantai 2" class="clean-input" style="width: 100%;">
+        </div>
+        <div style="margin-top: 0.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" onclick="closeAddEventModal()" class="btn-clean btn-clean-outline">Batal</button>
+          <button type="submit" class="btn-clean btn-clean-primary">Simpan Agenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: JARKOMAN TAGIHAN KAS WA ================= -->
+  <div id="jarkoman-modal" class="clean-modal-backdrop hidden">
+    <div class="clean-modal-card" style="max-width: 560px;">
+      <div class="clean-modal-header">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">Template Jarkoman Tagihan Kas WA</h3>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem;">Otomatis mendeteksi anggota yang status iurannya masih belum lunas (×).</p>
+        </div>
+        <button onclick="closeJarkomanModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+
+      <div style="padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.9rem;">
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.3rem;">Filter Bulan Tagihan</label>
+          <select id="jarkoman-month-filter" onchange="generateJarkomanText()" class="clean-select" style="width: 100%;">
+            <option value="ALL">Rekap Semua Bulan (Feb – Nov)</option>
+            <option value="Feb">Bulan Februari</option>
+            <option value="Mar">Bulan Maret</option>
+            <option value="Apr">Bulan April</option>
+            <option value="Mei">Bulan Mei</option>
+            <option value="Jun">Bulan Juni</option>
+            <option value="Jul">Bulan Juli</option>
+            <option value="Agu">Bulan Agustus</option>
+            <option value="Sep">Bulan September</option>
+            <option value="Okt">Bulan Oktober</option>
+            <option value="Nov">Bulan November</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.3rem;">Preview Pesan Jarkoman (Bisa Diedit)</label>
+          <textarea id="jarkoman-preview-text" rows="11" class="clean-input" style="width: 100%; font-family: inherit; line-height: 1.5; resize: vertical;"></textarea>
+        </div>
+      </div>
+
+      <div class="clean-modal-footer">
+        <button type="button" onclick="closeJarkomanModal()" class="btn-clean btn-clean-outline">Tutup</button>
+        <button type="button" onclick="copyJarkomanText()" class="btn-clean btn-clean-outline">📋 Salin Teks</button>
+        <button type="button" onclick="sendJarkomanWA()" class="btn-clean btn-clean-primary">💬 Kirim via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" style="position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; background: #1E293B; color: #FFFFFF; padding: 0.75rem 1.25rem; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); font-size: 0.85rem; font-weight: 600; transform: translateY(120%); opacity: 0; transition: all 0.25s ease; pointer-events: none;">
+    <span id="toast-message">Pemberitahuan</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

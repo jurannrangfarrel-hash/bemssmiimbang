@@ -657,41 +657,61 @@ function applyUserSession() {
   const navMembers = document.getElementById('nav-members');
   const navCashflow = document.getElementById('nav-cashflow');
   const navKalender = document.getElementById('nav-kalender');
+  const mobDashboard = document.getElementById('mob-nav-dashboard');
+  const mobMembers = document.getElementById('mob-nav-members');
+  const mobCashflow = document.getElementById('mob-nav-cashflow');
+  const mobKalender = document.getElementById('mob-nav-kalender');
   const badge = document.getElementById('user-access-badge');
   const btnAdd = document.getElementById('btn-tambah-anggota');
   const filterDiv = document.getElementById('filter-division');
 
   if (u.role === 'KADIV_INTERNAL') {
     if (navDashboard) navDashboard.style.display = 'flex';
+    if (mobDashboard) mobDashboard.style.display = 'flex';
     if (navMembers) navMembers.style.display = 'flex';
+    if (mobMembers) mobMembers.style.display = 'flex';
     if (navCashflow) navCashflow.style.display = 'flex';
+    if (mobCashflow) mobCashflow.style.display = 'flex';
     if (navKalender) navKalender.style.display = 'flex';
+    if (mobKalender) mobKalender.style.display = 'flex';
     if (badge) badge.innerHTML = '👑 Ketua Divisi Internal: Akses penuh 11 divisi, Kas &amp; Kalender.';
     if (btnAdd) btnAdd.style.display = 'inline-flex';
     if (filterDiv) filterDiv.style.display = 'inline-block';
   } else if (u.role === 'GARDA') {
     if (navDashboard) navDashboard.style.display = 'none';
+    if (mobDashboard) mobDashboard.style.display = 'none';
     if (navMembers) navMembers.style.display = 'flex';
+    if (mobMembers) mobMembers.style.display = 'flex';
     if (navCashflow) navCashflow.style.display = 'flex';
+    if (mobCashflow) mobCashflow.style.display = 'flex';
     if (navKalender) navKalender.style.display = 'flex';
+    if (mobKalender) mobKalender.style.display = 'flex';
     if (badge) badge.innerHTML = `🛡️ Staf Imbang / Garda (${u.assignedDivision}): Nilai Garda, Kas &amp; Kalender.`;
     if (btnAdd) btnAdd.style.display = 'none';
     if (filterDiv) filterDiv.style.display = 'none';
     switchTab('members');
   } else if (u.role === 'KADIV') {
     if (navDashboard) navDashboard.style.display = 'none';
+    if (mobDashboard) mobDashboard.style.display = 'none';
     if (navMembers) navMembers.style.display = 'flex';
+    if (mobMembers) mobMembers.style.display = 'flex';
     if (navCashflow) navCashflow.style.display = 'none';
+    if (mobCashflow) mobCashflow.style.display = 'none';
     if (navKalender) navKalender.style.display = 'none';
+    if (mobKalender) mobKalender.style.display = 'none';
     if (badge) badge.innerHTML = `⭐ Kadiv ${u.division}: Menilai &amp; pantau rekap performa divisi.`;
     if (btnAdd) btnAdd.style.display = 'none';
     if (filterDiv) filterDiv.style.display = 'none';
     switchTab('members');
   } else if (u.role === 'STAFF') {
     if (navDashboard) navDashboard.style.display = 'none';
+    if (mobDashboard) mobDashboard.style.display = 'none';
     if (navMembers) navMembers.style.display = 'flex';
+    if (mobMembers) mobMembers.style.display = 'flex';
     if (navCashflow) navCashflow.style.display = 'none';
+    if (mobCashflow) mobCashflow.style.display = 'none';
     if (navKalender) navKalender.style.display = 'none';
+    if (mobKalender) mobKalender.style.display = 'none';
     if (badge) badge.innerHTML = `👥 Staff (${u.division}): Mengisi Peer Evaluation rekan satu divisi.`;
     if (btnAdd) btnAdd.style.display = 'none';
     if (filterDiv) filterDiv.style.display = 'none';

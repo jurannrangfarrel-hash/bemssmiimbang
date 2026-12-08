@@ -331,7 +331,7 @@ body {
   position: relative;
   border-radius: 26px;
   overflow: hidden;
-  min-height: 275px;
+  height: 275px;
   background: linear-gradient(135deg, #F6E6D8 0%, #EFE2D6 48%, #E6DCD3 100%);
   display: flex;
   flex-direction: column;
@@ -1164,6 +1164,97 @@ input[type="range"] {
   border-left: 4px solid var(--primary-terracotta);
 }
 
+/* ================= CUSTOM BANNER & AVATAR UPLOAD ================= */
+.hero-custom-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  display: none;
+}
+
+.hero-banner-actions {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hero-upload-pill {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-full);
+  padding: 0.28rem 0.68rem;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  box-shadow: 0 4px 12px rgba(47, 37, 33, 0.12);
+  transition: all 0.15s ease;
+}
+
+.hero-upload-pill:hover {
+  background: #FFFFFF;
+  color: var(--primary-terracotta);
+  transform: translateY(-1px);
+}
+
+.avatar-upload-wrap {
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+}
+
+.avatar-upload-wrap .user-avatar-circle,
+.user-avatar-circle {
+  overflow: hidden;
+  position: relative;
+}
+
+.avatar-upload-wrap .user-avatar-circle img,
+.user-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+}
+
+.avatar-cam-badge {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--primary-terracotta);
+  border: 1.5px solid var(--primary-terracotta-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  transition: transform 0.15s ease;
+  z-index: 2;
+}
+
+.avatar-upload-wrap:hover .avatar-cam-badge {
+  transform: scale(1.12);
+}
+
 /* ================= MOBILE & TABLET RESPONSIVE (NATIVE APP SCALE) ================= */
 .mobile-bottom-nav {
   display: none;
@@ -1289,7 +1380,8 @@ input[type="range"] {
   }
 
   .hero-welcome-card {
-    min-height: 190px;
+    height: 195px;
+    min-height: 195px;
     border-radius: 18px;
     padding: 0.55rem;
   }
@@ -1400,6 +1492,11 @@ input[type="range"] {
   .profile-hero-box {
     padding-bottom: 0.75rem;
     gap: 0.7rem;
+  }
+
+  .avatar-upload-wrap {
+    width: 42px;
+    height: 42px;
   }
 
   .user-avatar-circle {

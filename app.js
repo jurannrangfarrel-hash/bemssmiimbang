@@ -608,6 +608,7 @@ let state = {
 document.addEventListener('DOMContentLoaded', () => {
   loadData();
   loadCashflow();
+  loadPrograms();
   applyUserSession();
   renderDashboard();
   renderMembersTable();
@@ -696,10 +697,12 @@ function applyUserSession() {
 
   const navDashboard = document.getElementById('nav-dashboard');
   const navMembers = document.getElementById('nav-members');
+  const navPrograms = document.getElementById('nav-programs');
   const navCashflow = document.getElementById('nav-cashflow');
   const navKalender = document.getElementById('nav-kalender');
   const mobDashboard = document.getElementById('mob-nav-dashboard');
   const mobMembers = document.getElementById('mob-nav-members');
+  const mobPrograms = document.getElementById('mob-nav-programs');
   const mobCashflow = document.getElementById('mob-nav-cashflow');
   const mobKalender = document.getElementById('mob-nav-kalender');
   const badge = document.getElementById('user-access-badge');
@@ -711,6 +714,8 @@ function applyUserSession() {
     if (mobDashboard) mobDashboard.style.display = 'flex';
     if (navMembers) navMembers.style.display = 'flex';
     if (mobMembers) mobMembers.style.display = 'flex';
+    if (navPrograms) navPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
+    if (mobPrograms) mobPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
     if (navCashflow) navCashflow.style.display = 'flex';
     if (mobCashflow) mobCashflow.style.display = 'flex';
     if (navKalender) navKalender.style.display = 'flex';
@@ -723,6 +728,8 @@ function applyUserSession() {
     if (mobDashboard) mobDashboard.style.display = 'none';
     if (navMembers) navMembers.style.display = 'flex';
     if (mobMembers) mobMembers.style.display = 'flex';
+    if (navPrograms) navPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
+    if (mobPrograms) mobPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
     if (navCashflow) navCashflow.style.display = 'flex';
     if (mobCashflow) mobCashflow.style.display = 'flex';
     if (navKalender) navKalender.style.display = 'flex';
@@ -736,6 +743,8 @@ function applyUserSession() {
     if (mobDashboard) mobDashboard.style.display = 'none';
     if (navMembers) navMembers.style.display = 'flex';
     if (mobMembers) mobMembers.style.display = 'flex';
+    if (navPrograms) navPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
+    if (mobPrograms) mobPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
     if (navCashflow) navCashflow.style.display = 'none';
     if (mobCashflow) mobCashflow.style.display = 'none';
     if (navKalender) navKalender.style.display = 'none';
@@ -749,6 +758,8 @@ function applyUserSession() {
     if (mobDashboard) mobDashboard.style.display = 'none';
     if (navMembers) navMembers.style.display = 'flex';
     if (mobMembers) mobMembers.style.display = 'flex';
+    if (navPrograms) navPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
+    if (mobPrograms) mobPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
     if (navCashflow) navCashflow.style.display = 'none';
     if (mobCashflow) mobCashflow.style.display = 'none';
     if (navKalender) navKalender.style.display = 'none';
@@ -940,6 +951,8 @@ function switchTab(tabId) {
     renderDashboard();
   } else if (tabId === 'members') {
     renderMembersTable();
+  } else if (tabId === 'programs') {
+    renderProgramsTable();
   } else if (tabId === 'cashflow') {
     renderCashflow();
   } else if (tabId === 'kalender') {
@@ -2497,4 +2510,192 @@ function applyCustomMedia() {
         : state.currentUser.name.slice(0, 2).toUpperCase();
     }
   }
+}
+
+// ================================================================
+// FORM PENILAIAN PROGRAM KERJA
+// ================================================================
+
+const DEFAULT_PROGRAMS = [
+  {
+    id: 'PRG001',
+    name: 'SSMI Graduation Batch IV',
+    division: 'Internal dan Pengembangan',
+    description: 'Apresiasi wisudawan & dokumentasi kelulusan',
+    evaluated: true,
+    scores: { plan: 88, exec: 85, impact: 92, report: 86 },
+    notes: 'Antusiasme peserta tinggi, koordinasi logistik bisa dipercepat.'
+  },
+  {
+    id: 'PRG002',
+    name: 'Welpart & Bukber BEM SSMI',
+    division: 'Eksternal',
+    description: 'Welcoming party dan buka bersama seluruh pengurus',
+    evaluated: true,
+    scores: { plan: 84, exec: 82, impact: 90, report: 80 },
+    notes: 'Acara berjalan hangat dan mempererat hubungan antar divisi.'
+  },
+  {
+    id: 'PRG003',
+    name: 'Ristek Innovation Talk',
+    division: 'Riset dan Teknologi',
+    description: 'Seminar teknologi & workshop riset mahasiswa',
+    evaluated: true,
+    scores: { plan: 90, exec: 86, impact: 85, report: 88 },
+    notes: 'Materi sangat relevan, publikasi bisa dimulai lebih awal.'
+  }
+];
+
+state.programs = [];
+
+function loadPrograms() {
+  try {
+    const saved = localStorage.getItem('imbang_programs_v1');
+    state.programs = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_PROGRAMS));
+  } catch (e) {
+    state.programs = JSON.parse(JSON.stringify(DEFAULT_PROGRAMS));
+  }
+}
+
+function savePrograms() {
+  localStorage.setItem('imbang_programs_v1', JSON.stringify(state.programs));
+}
+
+function calcProgramScore(sc) {
+  if (!sc) return null;
+  return Number(((sc.plan * 0.25) + (sc.exec * 0.30) + (sc.impact * 0.25) + (sc.report * 0.20)).toFixed(1));
+}
+
+function renderProgramsTable() {
+  const tbody = document.getElementById('programs-table-body');
+  if (!tbody) return;
+  const u = state.currentUser;
+  const isImbang = u && (u.role === 'KADIV_INTERNAL' || u.role === 'GARDA');
+  const filterDiv = document.getElementById('filter-program-division')?.value || 'ALL';
+
+  const btnAdd = document.getElementById('btn-tambah-program');
+  if (btnAdd) btnAdd.style.display = isImbang ? 'inline-flex' : 'none';
+
+  const list = state.programs.filter(p => {
+    if (u && u.role === 'KADIV' && p.division !== u.division) return false;
+    if (filterDiv !== 'ALL' && p.division !== filterDiv) return false;
+    return true;
+  });
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding: 2rem; color: var(--text-muted);">Belum ada program kerja. Klik "+ Tambah Program" untuk menambahkan.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(p => {
+    const score = p.evaluated ? calcProgramScore(p.scores) : null;
+    const pred = getPredicate(score);
+    return `<tr>
+      <td>
+        <div style="font-weight: 700; color: var(--text-main);">${p.name}</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">${p.description || '-'}</div>
+      </td>
+      <td style="font-size: 0.8rem; font-weight: 600;">${p.division}</td>
+      <td style="text-align: center; font-weight: 700;">${p.evaluated ? p.scores.plan : '-'}</td>
+      <td style="text-align: center; font-weight: 700;">${p.evaluated ? p.scores.exec : '-'}</td>
+      <td style="text-align: center; font-weight: 700;">${p.evaluated ? p.scores.impact : '-'}</td>
+      <td style="text-align: center; font-weight: 700;">${p.evaluated ? p.scores.report : '-'}</td>
+      <td style="text-align: center; font-weight: 800; color: var(--primary-terracotta);">${score !== null ? score : '-'}</td>
+      <td style="text-align: center;">${score !== null ? `<span class="badge-clean-grade ${pred.class}">${pred.grade}</span>` : '-'}</td>
+      <td style="text-align: right; white-space: nowrap;">
+        <button onclick="openProgramEvalModal('${p.id}')" class="btn-clean btn-clean-primary" style="padding: 0.35rem 0.65rem; font-size: 0.74rem;">${p.evaluated ? 'Ubah Nilai' : '+ Nilai'}</button>
+        ${isImbang ? `<button onclick="deleteProgram('${p.id}')" style="margin-left: 0.3rem; border: none; background: #FEE2E2; color: #DC2626; border-radius: 999px; padding: 0.35rem 0.65rem; cursor: pointer; font-size: 0.74rem; font-weight: 700;">Hapus</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openAddProgramModal() {
+  document.getElementById('form-add-program').reset();
+  document.getElementById('add-program-modal').classList.remove('hidden');
+}
+
+function closeAddProgramModal() {
+  document.getElementById('add-program-modal').classList.add('hidden');
+}
+
+function handleAddProgram(e) {
+  e.preventDefault();
+  const name = document.getElementById('prog-name').value.trim();
+  const division = document.getElementById('prog-division').value;
+  const description = document.getElementById('prog-desc').value.trim();
+  state.programs.unshift({
+    id: 'PRG' + Date.now(),
+    name,
+    division,
+    description,
+    evaluated: false,
+    scores: { plan: 80, exec: 80, impact: 80, report: 80 },
+    notes: ''
+  });
+  savePrograms();
+  closeAddProgramModal();
+  renderProgramsTable();
+  showToast(`Program "${name}" berhasil ditambahkan.`);
+}
+
+function openProgramEvalModal(progId) {
+  const p = state.programs.find(x => x.id === progId);
+  if (!p) return;
+  document.getElementById('prog-eval-id').value = p.id;
+  document.getElementById('prog-eval-title').innerText = p.name;
+  document.getElementById('prog-eval-sub').innerText = `${p.division} • ${p.description || ''}`;
+  const sc = p.scores || { plan: 80, exec: 80, impact: 80, report: 80 };
+  document.getElementById('in-prog-plan').value = sc.plan;
+  document.getElementById('in-prog-exec').value = sc.exec;
+  document.getElementById('in-prog-impact').value = sc.impact;
+  document.getElementById('in-prog-report').value = sc.report;
+  document.getElementById('in-prog-notes').value = p.notes || '';
+  updateProgramEvalPreview();
+  document.getElementById('program-eval-modal').classList.remove('hidden');
+}
+
+function closeProgramEvalModal() {
+  document.getElementById('program-eval-modal').classList.add('hidden');
+}
+
+function updateProgramEvalPreview() {
+  const plan = Number(document.getElementById('in-prog-plan').value);
+  const exec = Number(document.getElementById('in-prog-exec').value);
+  const impact = Number(document.getElementById('in-prog-impact').value);
+  const report = Number(document.getElementById('in-prog-report').value);
+  document.getElementById('lbl-prog-plan').innerText = `${plan} / 100`;
+  document.getElementById('lbl-prog-exec').innerText = `${exec} / 100`;
+  document.getElementById('lbl-prog-impact').innerText = `${impact} / 100`;
+  document.getElementById('lbl-prog-report').innerText = `${report} / 100`;
+  const sc = calcProgramScore({ plan, exec, impact, report });
+  const pred = getPredicate(sc);
+  document.getElementById('prog-preview-score').innerText = `${sc} (${pred.grade})`;
+}
+
+function saveProgramEvaluation(e) {
+  e.preventDefault();
+  const id = document.getElementById('prog-eval-id').value;
+  const p = state.programs.find(x => x.id === id);
+  if (!p) return;
+  p.evaluated = true;
+  p.scores = {
+    plan: Number(document.getElementById('in-prog-plan').value),
+    exec: Number(document.getElementById('in-prog-exec').value),
+    impact: Number(document.getElementById('in-prog-impact').value),
+    report: Number(document.getElementById('in-prog-report').value)
+  };
+  p.notes = document.getElementById('in-prog-notes').value.trim();
+  savePrograms();
+  closeProgramEvalModal();
+  renderProgramsTable();
+  showToast(`Penilaian program "${p.name}" berhasil disimpan!`);
+}
+
+function deleteProgram(id) {
+  if (!confirm('Hapus program ini dari daftar?')) return;
+  state.programs = state.programs.filter(x => x.id !== id);
+  savePrograms();
+  renderProgramsTable();
+  showToast('Program berhasil dihapus.');
 }

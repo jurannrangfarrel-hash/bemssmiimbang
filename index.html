@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BEM SSMI Portal | Sistem Penilaian & Insight SDM</title>
+  <title>Imbang Portal</title>
   
   <!-- Font Modern: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,14 +24,14 @@
         <div style="width: 44px; height: 44px; background: rgba(255,255,255,0.2); border-radius: 12px; margin: 0 auto 0.75rem; display: flex; align-items: center; justify-content: center;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </div>
-        <h2 style="font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;">BEM SSMI Portal</h2>
+        <h2 style="font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;">Imbang Portal</h2>
         <p style="font-size: 0.8rem; opacity: 0.9; margin-top: 0.25rem;">Sistem Evaluasi Pengurus & Penilaian Kinerja Bulanan</p>
       </div>
 
       <div class="login-body">
         <div>
           <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Email Kampus Mahasiswa</label>
-          <input type="email" id="login-email-input" class="clean-input" style="width: 100%;" placeholder="nama.nim@apps.kampus.ac.id">
+          <input type="email" id="login-email-input" class="clean-input" style="width: 100%;" placeholder="nama@apps.ipb.ac.id">
         </div>
 
         <button onclick="handleManualLogin()" class="btn-clean btn-clean-primary" style="width: 100%; justify-content: center; padding: 0.7rem; font-size: 0.85rem;">
@@ -47,10 +47,26 @@
           
           <button onclick="quickLogin('kadiv_internal')" class="quick-acc-btn">
             <div>
-              <strong style="color: var(--primary-terracotta);">Ketua Divisi Internal (Anda)</strong>
-              <div style="font-size: 0.7rem; color: var(--text-muted);">Akses penuh: 11 divisi, Kas &amp; Kalender</div>
+              <strong style="color: var(--primary-terracotta);">Juran — Ketua Internal &amp; Pengembangan</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">jurannrangfarrel@apps.ipb.ac.id</div>
             </div>
             <span>👑</span>
+          </button>
+
+          <button onclick="quickLogin('sekretaris_internal')" class="quick-acc-btn">
+            <div>
+              <strong style="color: var(--primary-terracotta);">Zerlinda Azalia — Sekretaris Internal &amp; Peng.</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">zerlindaazalia@apps.ipb.ac.id</div>
+            </div>
+            <span>📝</span>
+          </button>
+
+          <button onclick="quickLogin('bendahara_internal')" class="quick-acc-btn">
+            <div>
+              <strong style="color: var(--primary-terracotta);">Nislaudza — Bendahara Internal &amp; Peng.</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">nislaudza@apps.ipb.ac.id</div>
+            </div>
+            <span>💰</span>
           </button>
 
           <button onclick="quickLogin('garda_eksternal')" class="quick-acc-btn">
@@ -103,7 +119,7 @@
     <!-- COLUMN 1: LEFT TERRACOTTA ICON RAIL -->
     <aside class="icon-rail">
       <div class="rail-top-group">
-        <a href="#" onclick="switchTab('dashboard'); return false;" class="rail-brand-btn rail-tooltip" data-tooltip="BEM SSMI Portal">
+        <a href="#" onclick="switchTab('dashboard'); return false;" class="rail-brand-btn rail-tooltip" data-tooltip="Imbang Portal">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </a>
       </div>
@@ -192,12 +208,12 @@
             <div class="hero-top-chip">
               <span>●</span>
               <span id="hero-active-month">Bulan 2 (November)</span>
-              <span>• SIM-PSDM BEM SSMI</span>
+              <span>• Imbang Portal</span>
             </div>
 
             <div class="hero-bottom-pill">
               <div>
-                <div class="hero-title">Halo, <span id="hero-greeting-name">Ketua Divisi Internal</span></div>
+                <div class="hero-title">Halo, <span id="hero-greeting-name">Juran</span></div>
                 <div class="hero-subtitle" id="notice-text">
                   Periode <strong>Bulan 2 (November)</strong> aktif • Penilaian <strong>Kadiv (50%)</strong>, <strong>Garda (30%)</strong>, &amp; <strong>Peer (20%)</strong>.
                 </div>
@@ -244,7 +260,7 @@
               </div>
               <div>
                 <div class="pastel-tile-val" id="metric-needs-attention">2</div>
-                <div class="pastel-tile-label">Perlu Hearing</div>
+                <div class="pastel-tile-label">Perlu Dipantau</div>
               </div>
             </div>
           </div>
@@ -516,10 +532,10 @@
     <aside class="right-panel">
       <!-- User Profile Header (matching reference top-right profile) -->
       <div class="profile-hero-box">
-        <div class="user-avatar-circle" id="user-avatar-display">KI</div>
+        <div class="user-avatar-circle" id="user-avatar-display">JU</div>
         <div class="user-meta">
-          <div class="user-name" id="user-name-display">Ketua Divisi Internal</div>
-          <div class="user-role" id="user-role-display">Internal dan Pengembangan</div>
+          <div class="user-name" id="user-name-display">Juran</div>
+          <div class="user-role" id="user-role-display">Ketua Internal dan Pengembangan</div>
           <button onclick="showLoginModal()" class="profile-switch-pill">Ganti Akun</button>
         </div>
       </div>

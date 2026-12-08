@@ -14,54 +14,88 @@ const KPI_CONFIG = {
 // Profil Akun Tersedia untuk Pengujian Demo
 const DEMO_ACCOUNTS = {
   kadiv_internal: {
-    email: 'ketua.internal@apps.kampus.ac.id',
-    name: 'Ketua Divisi Internal (Anda)',
-    roleTitle: 'Ketua Divisi',
+    email: 'jurannrangfarrel@apps.ipb.ac.id',
+    name: 'Juran',
+    nickname: 'Juran',
+    roleTitle: 'Ketua',
+    positionLabel: 'Ketua Internal dan Pengembangan',
+    division: 'Internal dan Pengembangan',
+    role: 'KADIV_INTERNAL',
+    assignedDivision: null,
+    memberId: null
+  },
+  sekretaris_internal: {
+    email: 'zerlindaazalia@apps.ipb.ac.id',
+    name: 'Zerlinda Azalia',
+    nickname: 'Zerlinda',
+    roleTitle: 'Sekretaris',
+    positionLabel: 'Sekretaris Internal dan Pengembangan',
+    division: 'Internal dan Pengembangan',
+    role: 'KADIV_INTERNAL',
+    assignedDivision: null,
+    memberId: null
+  },
+  bendahara_internal: {
+    email: 'nislaudza@apps.ipb.ac.id',
+    name: 'Nislaudza',
+    nickname: 'Nislaudza',
+    roleTitle: 'Bendahara',
+    positionLabel: 'Bendahara Internal dan Pengembangan',
     division: 'Internal dan Pengembangan',
     role: 'KADIV_INTERNAL',
     assignedDivision: null,
     memberId: null
   },
   garda_eksternal: {
-    email: 'garda.eksternal@apps.kampus.ac.id',
-    name: 'Farhan Maulana (Garda Eksternal)',
-    roleTitle: 'Garda Internal',
+    email: 'garda.eksternal@apps.ipb.ac.id',
+    name: 'Farhan Maulana',
+    nickname: 'Farhan',
+    roleTitle: 'Garda',
+    positionLabel: 'Garda Divisi Eksternal',
     division: 'Internal dan Pengembangan',
     role: 'GARDA',
     assignedDivision: 'Eksternal',
     memberId: null
   },
   garda_riset: {
-    email: 'garda.riset@apps.kampus.ac.id',
-    name: 'Nadia Putri (Garda Ristek)',
-    roleTitle: 'Garda Internal',
+    email: 'garda.riset@apps.ipb.ac.id',
+    name: 'Nadia Putri',
+    nickname: 'Nadia',
+    roleTitle: 'Garda',
+    positionLabel: 'Garda Divisi Riset & Teknologi',
     division: 'Internal dan Pengembangan',
     role: 'GARDA',
     assignedDivision: 'Riset dan Teknologi',
     memberId: null
   },
   garda_akademik: {
-    email: 'garda.akademik@apps.kampus.ac.id',
-    name: 'Dimas Pratama (Garda Akademik)',
-    roleTitle: 'Garda Internal',
+    email: 'garda.akademik@apps.ipb.ac.id',
+    name: 'Dimas Pratama',
+    nickname: 'Dimas',
+    roleTitle: 'Garda',
+    positionLabel: 'Garda Divisi Akademik & Prestasi',
     division: 'Internal dan Pengembangan',
     role: 'GARDA',
     assignedDivision: 'Akademik dan Prestasi',
     memberId: null
   },
   kadiv_media: {
-    email: 'bima.kadiv.media@apps.kampus.ac.id',
-    name: 'Bima Satria (Kadiv Media)',
+    email: 'bima.kadiv.media@apps.ipb.ac.id',
+    name: 'Bima Satria',
+    nickname: 'Bima',
     roleTitle: 'Ketua Divisi',
+    positionLabel: 'Ketua Divisi Media Branding',
     division: 'Media Branding',
     role: 'KADIV',
     assignedDivision: null,
     memberId: 'M004'
   },
   staff_media: {
-    email: 'nadia.staff.media@apps.kampus.ac.id',
-    name: 'Nadia Syafira (Staff Media)',
-    roleTitle: 'Staff Divisi',
+    email: 'nadia.staff.media@apps.ipb.ac.id',
+    name: 'Nadia Syafira',
+    nickname: 'Nadia',
+    roleTitle: 'Staff',
+    positionLabel: 'Staff Divisi Media Branding',
     division: 'Media Branding',
     role: 'STAFF',
     assignedDivision: null,
@@ -646,15 +680,16 @@ function applyUserSession() {
   const u = state.currentUser;
   if (!u) return;
 
-  const avatar = u.name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+  const words = u.name.trim().split(/\s+/);
+  const avatar = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : u.name.slice(0, 2).toUpperCase();
   const elAvatar = document.getElementById('user-avatar-display');
   const elName = document.getElementById('user-name-display');
   const elRole = document.getElementById('user-role-display');
   if (elAvatar) elAvatar.innerText = avatar;
   if (elName) elName.innerText = u.name;
-  if (elRole) elRole.innerText = u.role === 'GARDA' ? `Garda: ${u.assignedDivision}` : u.division;
+  if (elRole) elRole.innerText = u.positionLabel || `${u.roleTitle} ${u.division}`;
   const elHeroName = document.getElementById('hero-greeting-name');
-  if (elHeroName) elHeroName.innerText = u.name.replace(' (Anda)', '');
+  if (elHeroName) elHeroName.innerText = u.nickname || words[0];
   const kasCard = document.getElementById('right-panel-kas-card');
   if (kasCard) kasCard.style.display = (u.role === 'KADIV_INTERNAL' || u.role === 'GARDA') ? 'block' : 'none';
 
@@ -679,7 +714,7 @@ function applyUserSession() {
     if (mobCashflow) mobCashflow.style.display = 'flex';
     if (navKalender) navKalender.style.display = 'flex';
     if (mobKalender) mobKalender.style.display = 'flex';
-    if (badge) badge.innerHTML = '👑 Ketua Divisi Internal: Akses penuh 11 divisi, Kas &amp; Kalender.';
+    if (badge) badge.innerHTML = `👑 ${u.positionLabel || 'Pengurus Inti Imbang'}: Akses penuh 11 divisi, Kas &amp; Kalender.`;
     if (btnAdd) btnAdd.style.display = 'inline-flex';
     if (filterDiv) filterDiv.style.display = 'inline-block';
   } else if (u.role === 'GARDA') {
@@ -916,6 +951,8 @@ function switchTab(tabId) {
 function renderDashboard() {
   const elHeroMonth = document.getElementById('hero-active-month');
   if (elHeroMonth) elHeroMonth.innerText = state.activeMonth;
+  const elNotice = document.getElementById('notice-text');
+  if (elNotice) elNotice.innerHTML = `Periode <strong>${state.activeMonth}</strong> aktif • Penilaian <strong>Kadiv (50%)</strong>, <strong>Garda (30%)</strong>, &amp; <strong>Peer (20%)</strong>.`;
   const user = state.currentUser;
   
   // Filter anggota yang relevan dengan user saat ini

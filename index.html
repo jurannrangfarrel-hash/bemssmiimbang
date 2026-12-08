@@ -205,10 +205,22 @@
               <circle cx="245" cy="54" r="10" fill="#DF7857" opacity="0.45"/>
             </svg>
 
+            <img id="hero-custom-banner-img" class="hero-custom-img" alt="Custom Banner">
+
             <div class="hero-top-chip">
               <span>●</span>
               <span id="hero-active-month">Bulan 2 (November)</span>
               <span>• Imbang Portal</span>
+            </div>
+
+            <div class="hero-banner-actions">
+              <button onclick="document.getElementById('input-custom-banner').click()" class="hero-upload-pill" title="Upload gambar banner dari perangkat">
+                📷 Ganti Banner
+              </button>
+              <button id="btn-reset-banner" onclick="resetCustomBanner()" class="hero-upload-pill" style="display:none; padding: 0.32rem 0.55rem;" title="Kembalikan banner default">
+                ↺
+              </button>
+              <input type="file" id="input-custom-banner" accept="image/*" style="display:none;" onchange="handleBannerUpload(event)">
             </div>
 
             <div class="hero-bottom-pill">
@@ -532,7 +544,11 @@
     <aside class="right-panel">
       <!-- User Profile Header (matching reference top-right profile) -->
       <div class="profile-hero-box">
-        <div class="user-avatar-circle" id="user-avatar-display">JU</div>
+        <div class="avatar-upload-wrap" onclick="document.getElementById('input-custom-avatar').click()" title="Klik untuk ganti foto profil">
+          <div class="user-avatar-circle" id="user-avatar-display">JU</div>
+          <span class="avatar-cam-badge">📷</span>
+          <input type="file" id="input-custom-avatar" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+        </div>
         <div class="user-meta">
           <div class="user-name" id="user-name-display">Juran</div>
           <div class="user-role" id="user-role-display">Ketua Internal dan Pengembangan</div>

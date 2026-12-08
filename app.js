@@ -690,6 +690,7 @@ function applyUserSession() {
   if (elRole) elRole.innerText = u.positionLabel || `${u.roleTitle} ${u.division}`;
   const elHeroName = document.getElementById('hero-greeting-name');
   if (elHeroName) elHeroName.innerText = u.nickname || words[0];
+  applyCustomMedia();
   const kasCard = document.getElementById('right-panel-kas-card');
   if (kasCard) kasCard.style.display = (u.role === 'KADIV_INTERNAL' || u.role === 'GARDA') ? 'block' : 'none';
 
@@ -2386,4 +2387,114 @@ function sendJarkomanWA() {
   const text = document.getElementById('jarkoman-preview-text')?.value || '';
   const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
   window.open(url, '_blank');
+}
+
+// ================================================================
+// CUSTOM BANNER & FOTO PROFIL (LOCAL FILE UPLOAD + COMPRESSION)
+// ================================================================
+
+function resizeImageToDataUrl(file, maxWidth, maxHeight, quality, callback) {
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      let w = img.width;
+      let h = img.height;
+      const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+      w = Math.round(w * ratio);
+      h = Math.round(h * ratio);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      callback(dataUrl);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleBannerUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    showToast('Mohon pilih file gambar (JPG, PNG, WebP).');
+    return;
+  }
+
+  resizeImageToDataUrl(file, 1200, 600, 0.82, (dataUrl) => {
+    try {
+      localStorage.setItem('imbang_custom_banner_v1', dataUrl);
+      applyCustomMedia();
+      showToast('Banner homepage berhasil diperbarui!');
+    } catch (e) {
+      showToast('Ukuran gambar terlalu besar untuk disimpan di browser.');
+    }
+  });
+  event.target.value = '';
+}
+
+function resetCustomBanner() {
+  localStorage.removeItem('imbang_custom_banner_v1');
+  applyCustomMedia();
+  showToast('Banner dikembalikan ke tampilan default.');
+}
+
+function handleAvatarUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    showToast('Mohon pilih file gambar (JPG, PNG, WebP).');
+    return;
+  }
+
+  const userKey = state.currentUser ? state.currentUser.email : 'default';
+  resizeImageToDataUrl(file, 300, 300, 0.85, (dataUrl) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('imbang_custom_avatars_v1') || '{}');
+      saved[userKey] = dataUrl;
+      localStorage.setItem('imbang_custom_avatars_v1', JSON.stringify(saved));
+      applyCustomMedia();
+      showToast('Foto profil berhasil diperbarui!');
+    } catch (e) {
+      showToast('Gagal menyimpan foto profil (penyimpanan penuh).');
+    }
+  });
+  event.target.value = '';
+}
+
+function applyCustomMedia() {
+  // 1. Custom Banner
+  const bannerData = localStorage.getItem('imbang_custom_banner_v1');
+  const bannerImg = document.getElementById('hero-custom-banner-img');
+  const resetBtn = document.getElementById('btn-reset-banner');
+  if (bannerImg) {
+    if (bannerData) {
+      bannerImg.src = bannerData;
+      bannerImg.style.display = 'block';
+      if (resetBtn) resetBtn.style.display = 'inline-flex';
+    } else {
+      bannerImg.removeAttribute('src');
+      bannerImg.style.display = 'none';
+      if (resetBtn) resetBtn.style.display = 'none';
+    }
+  }
+
+  // 2. Custom Profile Avatar (per user email)
+  const elAvatar = document.getElementById('user-avatar-display');
+  if (elAvatar && state.currentUser) {
+    const saved = JSON.parse(localStorage.getItem('imbang_custom_avatars_v1') || '{}');
+    const avatarUrl = saved[state.currentUser.email];
+    if (avatarUrl) {
+      elAvatar.innerHTML = `<img src="${avatarUrl}" alt="${state.currentUser.name}">`;
+    } else {
+      const words = state.currentUser.name.trim().split(/\s+/);
+      elAvatar.innerText = words.length > 1
+        ? (words[0][0] + words[1][0]).toUpperCase()
+        : state.currentUser.name.slice(0, 2).toUpperCase();
+    }
+  }
 }

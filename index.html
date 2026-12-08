@@ -551,50 +551,55 @@
       <section id="tab-kalender" style="display: none;">
 
         <div class="calendar-wrapper">
+          <!-- Month Header -->
           <div class="calendar-nav-header">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <button onclick="prevMonth()" class="icon-btn" title="Bulan Sebelumnya">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-              </button>
-              <h2 id="calendar-month-year-title" class="calendar-month-title">November 2026</h2>
-              <button onclick="nextMonth()" class="icon-btn" title="Bulan Selanjutnya">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <h2 id="calendar-month-year-title" class="calendar-month-title">Desember, 2026</h2>
+              <div style="display: inline-flex; gap: 0.3rem;">
+                <button onclick="prevMonth()" class="icon-btn" style="width: 32px; height: 32px;" title="Bulan Sebelumnya">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button onclick="nextMonth()" class="icon-btn" style="width: 32px; height: 32px;" title="Bulan Selanjutnya">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
             </div>
-            <div style="display: flex; gap: 0.65rem; align-items: center;">
-              <button onclick="goToToday()" class="btn-clean btn-clean-outline" style="font-size: 0.78rem;">Hari Ini</button>
-              <button onclick="openAddEventModal(null)" class="btn-clean btn-clean-primary" id="btn-tambah-event">+ Tambah Kegiatan</button>
+
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button onclick="goToToday()" class="btn-clean btn-clean-outline" style="font-size: 0.74rem; padding: 0.38rem 0.75rem;">Hari Ini</button>
+              <button onclick="openAddEventModal(null)" class="btn-clean btn-clean-primary" id="btn-tambah-event" style="font-size: 0.74rem; padding: 0.38rem 0.8rem;">+ Kegiatan</button>
             </div>
           </div>
 
-          <div style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 0.65rem 1.5rem; background: #F8FAFC; border-bottom: 1px solid var(--border-color); font-size: 0.72rem; font-weight: 700;">
-            <span style="display: flex; align-items: center; gap: 0.4rem; color: #1E40AF;"><span style="width: 10px; height: 10px; background: #3B82F6; border-radius: 50%; display: inline-block;"></span> Rapat / Pleno</span>
-            <span style="display: flex; align-items: center; gap: 0.4rem; color: #991B1B;"><span style="width: 10px; height: 10px; background: #EF4444; border-radius: 50%; display: inline-block;"></span> Deadline KPI</span>
-            <span style="display: flex; align-items: center; gap: 0.4rem; color: #065F46;"><span style="width: 10px; height: 10px; background: #10B981; border-radius: 50%; display: inline-block;"></span> Kegiatan / Proker</span>
-            <span style="display: flex; align-items: center; gap: 0.4rem; color: #475569;"><span style="width: 10px; height: 10px; background: #64748B; border-radius: 50%; display: inline-block;"></span> Lainnya</span>
+          <!-- Legend -->
+          <div class="calendar-legend-row">
+            <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span class="cal-event-dot" style="width:8px; height:8px; background:#3B82F6;"></span> Rapat</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span class="cal-event-dot" style="width:8px; height:8px; background:#C8553D;"></span> Deadline KPI</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span class="cal-event-dot" style="width:8px; height:8px; background:#2E8B63;"></span> Kegiatan</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span class="cal-event-dot" style="width:8px; height:8px; background:#C58B47;"></span> Lainnya</span>
           </div>
 
+          <!-- Clean Borderless Calendar Grid -->
           <div class="calendar-grid">
-            <div class="cal-day-name">Sen</div>
-            <div class="cal-day-name">Sel</div>
-            <div class="cal-day-name">Rab</div>
-            <div class="cal-day-name">Kam</div>
-            <div class="cal-day-name">Jum</div>
-            <div class="cal-day-name">Sab</div>
-            <div class="cal-day-name">Min</div>
+            <div class="cal-day-name">SEN</div>
+            <div class="cal-day-name">SEL</div>
+            <div class="cal-day-name">RAB</div>
+            <div class="cal-day-name">KAM</div>
+            <div class="cal-day-name">JUM</div>
+            <div class="cal-day-name">SAB</div>
+            <div class="cal-day-name">MIN</div>
           </div>
-          <div id="calendar-cells-grid" class="calendar-grid">
-            <!-- Rendered via JS -->
-          </div>
-        </div>
+          <div id="calendar-cells-grid" class="calendar-grid"></div>
 
-        <div class="clean-card" style="margin-top: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <div>
-              <h3 id="selected-date-title" style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">Agenda Hari Ini</h3>
-              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">Klik tanggal di kalender untuk lihat agenda. Tombol + untuk tambah event di tanggal terpilih.</p>
-            </div>
-            <button onclick="openAddEventModal(state.selectedDate)" class="btn-clean btn-clean-outline" style="font-size: 0.78rem;">+ Tambah di Tanggal Ini</button>
+          <!-- Sheet Divider -->
+          <div class="calendar-sheet-divider">
+            <div class="calendar-sheet-handle"></div>
+          </div>
+
+          <!-- Selected Date Pastel Pill Schedule -->
+          <div class="calendar-agenda-header">
+            <div id="selected-date-title" class="calendar-agenda-date">Agenda Hari Ini</div>
+            <button onclick="openAddEventModal(state.selectedDate)" class="btn-clean btn-clean-outline" style="font-size: 0.72rem; padding: 0.32rem 0.7rem;">+ Tambah di Tanggal Ini</button>
           </div>
           <div id="events-list-container"></div>
         </div>

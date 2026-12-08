@@ -2109,17 +2109,18 @@ function handleAddTransaksi(e) {
 function renderKalender() {
   const NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   const title = document.getElementById('calendar-month-year-title');
-  if (title) title.textContent = `${NAMA_BULAN[state.kalenderBulan]} ${state.kalenderTahun}`;
+  if (title) title.textContent = `${NAMA_BULAN[state.kalenderBulan]}, ${state.kalenderTahun}`;
 
-  renderCalendarGrid();
-
-  // Auto-select today if in current month
   const today = new Date();
   if (!state.selectedDate) {
     if (today.getMonth() === state.kalenderBulan && today.getFullYear() === state.kalenderTahun) {
       state.selectedDate = todayStr();
+    } else {
+      state.selectedDate = `${state.kalenderTahun}-${String(state.kalenderBulan + 1).padStart(2, '0')}-01`;
     }
   }
+
+  renderCalendarGrid();
   renderEventPanel(state.selectedDate);
 }
 
@@ -2131,13 +2132,9 @@ function renderCalendarGrid() {
   const month = state.kalenderBulan;
   const today = todayStr();
 
-  // First day of month (0=Sun, 1=Mon...)
   const firstDay = new Date(year, month, 1);
-  // We want Mon=0, so shift
   let startOffset = (firstDay.getDay() + 6) % 7; // Mon-based
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  // Previous month days
   const daysInPrevMonth = new Date(year, month, 0).getDate();
 
   let cells = '';
@@ -2146,13 +2143,11 @@ function renderCalendarGrid() {
 
   for (let i = 0; i < totalCells; i++) {
     if (i < startOffset) {
-      // Previous month
       const prevDay = daysInPrevMonth - startOffset + i + 1;
-      cells += `<div class="cal-cell other-month"><span class="cal-date-number">${prevDay}</span></div>`;
+      cells += `<div class="cal-cell other-month"><span class="cal-date-tile">${prevDay}</span><div class="cal-dots-row"></div></div>`;
     } else if (dayCount > daysInMonth) {
-      // Next month
       const nextDay = dayCount - daysInMonth;
-      cells += `<div class="cal-cell other-month"><span class="cal-date-number">${nextDay}</span></div>`;
+      cells += `<div class="cal-cell other-month"><span class="cal-date-tile">${nextDay}</span><div class="cal-dots-row"></div></div>`;
       dayCount++;
     } else {
       const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(dayCount).padStart(2,'0')}`;
@@ -2164,15 +2159,13 @@ function renderCalendarGrid() {
       if (isToday) classes += ' today';
       if (isSelected) classes += ' selected';
 
-      const eventPills = dayEvents.slice(0, 2).map(ev => {
-        const catClass = getCategoryClass(ev.kategori);
-        return `<span class="cal-event-pill ${catClass}" title="${ev.judul}">${ev.judul}</span>`;
-      }).join('');
-      const morePill = dayEvents.length > 2 ? `<span style="font-size:0.65rem; color: var(--text-muted); margin-top: 2px; display:block;">+${dayEvents.length-2} lainnya</span>` : '';
+      const dotsHtml = dayEvents.slice(0, 3).map(ev =>
+        `<span class="cal-event-dot" style="background: ${getCategoryColor(ev.kategori)};"></span>`
+      ).join('');
 
       cells += `<div class="${classes}" onclick="selectCalDate('${dateStr}')">
-        <span class="cal-date-number ${isToday ? 'today-num' : ''}">${dayCount}</span>
-        ${eventPills}${morePill}
+        <span class="cal-date-tile">${dayCount}</span>
+        <div class="cal-dots-row">${dotsHtml}</div>
       </div>`;
       dayCount++;
     }
@@ -2192,32 +2185,40 @@ function renderEventPanel(dateStr) {
   if (!container) return;
 
   const displayDate = dateStr ? formatTanggalPanjang(dateStr) : 'Hari Ini';
-  if (titleEl) titleEl.textContent = `Agenda: ${displayDate}`;
+  if (titleEl) titleEl.textContent = displayDate;
 
   const events = dateStr ? getEventsForDate(dateStr) : [];
   const isAdmin = state.currentUser && (state.currentUser.role === 'KADIV_INTERNAL' || state.currentUser.role === 'GARDA');
 
   if (events.length === 0) {
-    container.innerHTML = `<div style="text-align: center; padding: 2rem; color: var(--text-muted);">
-      <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📅</div>
-      <div style="font-weight: 700;">Tidak ada agenda di tanggal ini.</div>
-      ${isAdmin ? `<button onclick="openAddEventModal('${dateStr}')" class="btn-clean btn-clean-primary" style="margin-top: 1rem; font-size: 0.8rem;">+ Tambah Kegiatan</button>` : ''}
+    container.innerHTML = `<div style="text-align: center; padding: 1.5rem 1rem; color: var(--text-muted); background: var(--bg-page); border-radius: 16px;">
+      <div style="font-size: 0.85rem; font-weight: 700;">Tidak ada kegiatan di tanggal ini</div>
+      <div style="font-size: 0.74rem; margin-top: 0.2rem;">Pilih tanggal bertitik warna atau tambahkan kegiatan baru.</div>
     </div>`;
     return;
   }
 
+  const getIcon = (kat) => {
+    if (kat === 'Rapat') return '👥';
+    if (kat === 'Deadline KPI') return '⏰';
+    if (kat === 'Kegiatan') return '🎯';
+    return '📌';
+  };
+
   container.innerHTML = events.map(ev => {
     const catClass = getCategoryClass(ev.kategori);
-    return `<div class="event-item-card" style="border-left-color: ${getCategoryColor(ev.kategori)};">
-      <div style="flex: 1;">
-        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
-          <span class="cal-event-pill ${catClass}" style="font-size: 0.7rem;">${ev.kategori}</span>
-          ${ev.waktu ? `<span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">${ev.waktu} WIB</span>` : ''}
+    return `<div class="cal-pill-event ${catClass}">
+      <div class="cal-pill-left">
+        <span class="cal-pill-icon">${getIcon(ev.kategori)}</span>
+        <div style="min-width: 0;">
+          <div class="cal-pill-title">${ev.judul}</div>
+          ${ev.deskripsi ? `<div class="cal-pill-desc">${ev.deskripsi}</div>` : ''}
         </div>
-        <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">${ev.judul}</div>
-        ${ev.deskripsi ? `<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">${ev.deskripsi}</div>` : ''}
       </div>
-      ${isAdmin ? `<button onclick="deleteEvent('${ev.id}')" style="border: none; background: #FEE2E2; color: #DC2626; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.75rem; font-weight: 700; flex-shrink: 0;">Hapus</button>` : ''}
+      <div class="cal-pill-right">
+        <span class="cal-pill-time">${ev.waktu ? ev.waktu + ' WIB' : 'Seharian'}</span>
+        ${isAdmin ? `<button onclick="deleteEvent('${ev.id}')" class="cal-pill-del" title="Hapus agenda">&times;</button>` : ''}
+      </div>
     </div>`;
   }).join('');
 }

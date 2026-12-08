@@ -932,18 +932,21 @@ function canCurrentUserEvaluate(member) {
 // Tab Switching
 function switchTab(tabId) {
   state.currentTab = tabId;
-  const tabs = ['dashboard', 'members', 'kpi-config', 'recommendations', 'cashflow', 'kalender'];
+  const tabs = ['dashboard', 'members', 'programs', 'cashflow', 'kalender'];
 
   tabs.forEach(t => {
     const section = document.getElementById(`tab-${t}`);
     const navBtn = document.getElementById(`nav-${t}`);
+    const mobBtn = document.getElementById(`mob-nav-${t}`);
 
     if (t === tabId) {
       if (section) section.style.display = 'block';
       if (navBtn) navBtn.classList.add('active');
+      if (mobBtn) mobBtn.classList.add('active');
     } else {
       if (section) section.style.display = 'none';
       if (navBtn) navBtn.classList.remove('active');
+      if (mobBtn) mobBtn.classList.remove('active');
     }
   });
 

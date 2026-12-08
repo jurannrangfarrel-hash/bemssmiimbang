@@ -1360,3 +1360,118 @@ input[type="range"] {
 .avatar-upload-wrap:hover .avatar-cam-badge {
   transform: scale(1.12);
 }
+
+/* ================= TABLET & MOBILE PWA OPTIMIZATION ================= */
+@media (min-width: 769px) and (max-width: 1120px) {
+  body {
+    padding: 0.75rem;
+  }
+
+  .app-shell {
+    grid-template-columns: 72px minmax(0, 1fr);
+    border-radius: 24px;
+  }
+
+  .main-content {
+    padding: 1.25rem 1.35rem;
+  }
+
+  .hero-mosaic-row {
+    grid-template-columns: minmax(0, 1fr) 148px;
+  }
+
+  /* Tablet right panel transforms into a clean 2-column horizontal grid below content */
+  .right-panel {
+    grid-column: 2;
+    border-left: none;
+    border-top: 1px solid var(--border-light);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+    padding: 1.25rem 1.35rem;
+    align-items: start;
+  }
+
+  .profile-hero-box {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Prevent iOS Safari zoom on input focus */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  .center-topbar {
+    gap: 0.55rem;
+  }
+
+  .center-topbar-left {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .month-pill-picker {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.45rem 0.9rem;
+  }
+
+  .hero-welcome-card {
+    min-height: 215px;
+    border-radius: 22px;
+  }
+
+  .hero-title {
+    font-size: 1.2rem;
+  }
+
+  .hero-banner-actions {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .hero-top-chip {
+    top: 0.75rem;
+    left: 0.75rem;
+    font-size: 0.66rem;
+    max-width: 56%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .right-panel {
+    padding-bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav {
+    bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.42rem 0.3rem;
+  }
+
+  .mobile-nav-item {
+    min-height: 44px;
+    font-size: 0.62rem;
+  }
+
+  .clean-modal-card {
+    border-radius: 22px;
+    max-height: calc(92vh - env(safe-area-inset-bottom, 0px));
+  }
+
+  .table-clean th,
+  .table-clean td {
+    padding: 0.7rem 0.75rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* Standalone PWA display mode polish */
+@media all and (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: contain;
+  }
+}

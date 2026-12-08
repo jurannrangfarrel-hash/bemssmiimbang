@@ -2,7 +2,14 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C8553D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Imbang Portal">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <title>Imbang Portal</title>
   
   <!-- Font Modern: Plus Jakarta Sans -->
@@ -175,6 +182,10 @@
             <input type="text" id="sidebar-quick-search" oninput="handleSidebarSearch(this.value)" placeholder="Cari anggota, NIM, atau divisi BEM SSMI..." class="pill-search-input">
           </div>
         </div>
+
+        <button id="btn-install-pwa" onclick="installPwaApp()" class="btn-clean btn-clean-primary" style="display: none; font-size: 0.74rem; padding: 0.42rem 0.85rem; white-space: nowrap;">
+          📲 Install App
+        </button>
 
         <div class="month-pill-picker">
           <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Periode:</span>

@@ -2702,3 +2702,43 @@ function deleteProgram(id) {
   renderProgramsTable();
   showToast('Program berhasil dihapus.');
 }
+
+// ================================================================
+// PWA SERVICE WORKER & 1-TAP INSTALL HANDLER
+// ================================================================
+let deferredPwaPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('SW registration skipped:', err);
+    });
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const installBtn = document.getElementById('btn-install-pwa');
+  if (installBtn) installBtn.style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPwaPrompt = null;
+  const installBtn = document.getElementById('btn-install-pwa');
+  if (installBtn) installBtn.style.display = 'none';
+  showToast('Imbang Portal berhasil di-install sebagai aplikasi!');
+});
+
+function installPwaApp() {
+  if (!deferredPwaPrompt) {
+    showToast('Gunakan menu browser "Add to Home Screen" untuk install.');
+    return;
+  }
+  deferredPwaPrompt.prompt();
+  deferredPwaPrompt.userChoice.then(() => {
+    deferredPwaPrompt = null;
+    const installBtn = document.getElementById('btn-install-pwa');
+    if (installBtn) installBtn.style.display = 'none';
+  });
+}

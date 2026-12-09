@@ -600,7 +600,8 @@ let state = {
     grade: null,
     radar: null,
     memberTrend: null,
-    rowTrends: {}
+    rowTrends: {},
+    nonImbangMain: null
   }
 };
 
@@ -739,36 +740,39 @@ function applyUserSession() {
     if (filterDiv) filterDiv.style.display = 'none';
     switchTab('members');
   } else if (u.role === 'KADIV') {
-    if (navDashboard) navDashboard.style.display = 'none';
-    if (mobDashboard) mobDashboard.style.display = 'none';
+    if (navDashboard) navDashboard.style.display = 'flex';
+    if (mobDashboard) mobDashboard.style.display = 'flex';
     if (navMembers) navMembers.style.display = 'flex';
     if (mobMembers) mobMembers.style.display = 'flex';
-    if (navPrograms) navPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
-    if (mobPrograms) mobPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
+    if (navPrograms) navPrograms.style.display = 'flex';
+    if (mobPrograms) mobPrograms.style.display = 'flex';
     if (navCashflow) navCashflow.style.display = 'none';
     if (mobCashflow) mobCashflow.style.display = 'none';
     if (navKalender) navKalender.style.display = 'none';
     if (mobKalender) mobKalender.style.display = 'none';
-    if (badge) badge.innerHTML = `⭐ Kadiv ${u.division}: Menilai &amp; pantau rekap performa divisi.`;
+    if (badge) badge.innerHTML = `⭐ ${u.positionLabel || 'Kadiv ' + u.division}: Dashboard &amp; Penilaian Divisi.`;
     if (btnAdd) btnAdd.style.display = 'none';
     if (filterDiv) filterDiv.style.display = 'none';
-    switchTab('members');
+    switchTab('dashboard');
   } else if (u.role === 'STAFF') {
-    if (navDashboard) navDashboard.style.display = 'none';
-    if (mobDashboard) mobDashboard.style.display = 'none';
+    if (navDashboard) navDashboard.style.display = 'flex';
+    if (mobDashboard) mobDashboard.style.display = 'flex';
     if (navMembers) navMembers.style.display = 'flex';
     if (mobMembers) mobMembers.style.display = 'flex';
-    if (navPrograms) navPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
-    if (mobPrograms) mobPrograms.style.display = (u.role === 'STAFF') ? 'none' : 'flex';
+    if (navPrograms) navPrograms.style.display = 'none';
+    if (mobPrograms) mobPrograms.style.display = 'none';
     if (navCashflow) navCashflow.style.display = 'none';
     if (mobCashflow) mobCashflow.style.display = 'none';
     if (navKalender) navKalender.style.display = 'none';
     if (mobKalender) mobKalender.style.display = 'none';
-    if (badge) badge.innerHTML = `👥 Staff (${u.division}): Mengisi Peer Evaluation rekan satu divisi.`;
+    if (badge) badge.innerHTML = `👥 ${u.positionLabel || 'Staff ' + u.division}: Peer Evaluation &amp; Rapor Pribadi.`;
     if (btnAdd) btnAdd.style.display = 'none';
     if (filterDiv) filterDiv.style.display = 'none';
-    switchTab('members');
+    switchTab('dashboard');
   }
+
+  const gradeCard = document.getElementById('right-panel-grade-card');
+  if (gradeCard) gradeCard.style.display = (u.role === 'STAFF') ? 'none' : 'block';
 }
 
 function showLoginModal() {
@@ -971,6 +975,23 @@ function renderDashboard() {
   const elNotice = document.getElementById('notice-text');
   if (elNotice) elNotice.innerHTML = `Periode <strong>${state.activeMonth}</strong> aktif • Penilaian <strong>Kadiv (50%)</strong>, <strong>Garda (30%)</strong>, &amp; <strong>Peer (20%)</strong>.`;
   const user = state.currentUser;
+
+  const imbangView = document.getElementById('imbang-dashboard-view');
+  const nonImbangView = document.getElementById('non-imbang-dashboard-view');
+  if (user && (user.role === 'STAFF' || user.role === 'KADIV')) {
+    if (imbangView) imbangView.style.display = 'none';
+    if (nonImbangView) nonImbangView.style.display = 'block';
+    renderNonImbangDashboard();
+    renderDashboardUpcomingEvents();
+    if (user.role === 'KADIV') {
+      const divEval = state.members.filter(m => m.division === user.division && getMemberMonthData(m).combinedScore !== null);
+      renderGradeChart(divEval);
+    }
+    return;
+  } else {
+    if (imbangView) imbangView.style.display = 'block';
+    if (nonImbangView) nonImbangView.style.display = 'none';
+  }
   
   // Filter anggota yang relevan dengan user saat ini
   let visibleMembers = state.members;
@@ -2742,4 +2763,244 @@ function installPwaApp() {
     const installBtn = document.getElementById('btn-install-pwa');
     if (installBtn) installBtn.style.display = 'none';
   });
+}
+
+// ================================================================
+// DEDICATED DASHBOARD FOR NON-IMBANG (STAFF & KADIV)
+// ================================================================
+
+function renderNonImbangDashboard() {
+  const container = document.getElementById('non-imbang-dashboard-view');
+  const u = state.currentUser;
+  if (!container || !u) return;
+
+  if (state.charts.nonImbangMain) {
+    state.charts.nonImbangMain.destroy();
+    state.charts.nonImbangMain = null;
+  }
+
+  const nick = u.nickname || u.name.split(' ')[0];
+  const months = ['Bulan 1 (Oktober)', 'Bulan 2 (November)', 'Bulan 3 (Desember)', 'Bulan 4 (Januari)'];
+
+  if (u.role === 'STAFF') {
+    const uid = u.memberId || u.email;
+    const teammates = state.members.filter(m => m.division === u.division && m.id !== u.memberId);
+    const ratedCount = teammates.filter(m => {
+      const d = getMemberMonthData(m);
+      return d.peersList.some(p => p.evaluatorId === uid);
+    }).length;
+    const pct = teammates.length > 0 ? Math.round((ratedCount / teammates.length) * 100) : 100;
+
+    const selfMember = state.members.find(m => m.id === u.memberId);
+    const selfData = selfMember ? getMemberMonthData(selfMember) : null;
+    const selfPred = selfData ? getPredicate(selfData.combinedScore) : { grade: '-', class: 'badge-grade-C' };
+
+    const peerCardsHtml = teammates.map(m => {
+      const d = getMemberMonthData(m);
+      const done = d.peersList.some(p => p.evaluatorId === uid);
+      const init = m.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      return `
+        <div class="ni-peer-card">
+          <div class="ni-peer-top">
+            <div class="ni-mini-avatar">${init}</div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${m.name}</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">${m.role}</div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; background: ${done ? 'var(--pastel-sage)' : 'var(--pastel-apricot)'}; color: ${done ? 'var(--pastel-sage-ink)' : 'var(--pastel-apricot-ink)'};">
+              ${done ? '✓ Sudah Dinilai' : 'Belum Dinilai'}
+            </span>
+            <button onclick="openEvaluationModal('${m.id}', 'peer')" class="btn-clean ${done ? 'btn-clean-outline' : 'btn-clean-primary'}" style="padding: 0.32rem 0.7rem; font-size: 0.72rem;">
+              ${done ? 'Ubah Peer' : '+ Nilai Peer'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="ni-hero-banner">
+        <div>
+          <div class="ni-hero-kicker">${state.activeMonth} • Portal Staff ${u.division}</div>
+          <div class="ni-hero-title">Halo, ${nick} 👋</div>
+          <div class="ni-hero-sub">Selesaikan Peer Evaluation rekan satu divisimu &amp; pantau perkembangan performa pribadimu di sini.</div>
+        </div>
+        <div class="ni-hero-actions">
+          <button onclick="switchTab('members')" class="hero-cta-btn">Daftar Lengkap →</button>
+        </div>
+      </div>
+
+      <div class="clean-card" style="margin-bottom: 1.15rem;">
+        <div class="card-header-clean" style="margin-bottom: 0.35rem;">
+          <div class="card-title-clean">Progres Peer Evaluation Divisi ${u.division}</div>
+          <span style="font-size: 0.75rem; font-weight: 800; color: var(--primary-terracotta); background: var(--primary-terracotta-light); padding: 0.25rem 0.7rem; border-radius: 999px;">${ratedCount} / ${teammates.length} Rekan (${pct}%)</span>
+        </div>
+        <div class="ni-progress-bar-track">
+          <div class="ni-progress-bar-fill" style="width: ${pct}%;"></div>
+        </div>
+        <div class="ni-peer-grid">
+          ${peerCardsHtml || '<div style="font-size:0.8rem; color:var(--text-muted);">Belum ada rekan satu divisi yang terdaftar.</div>'}
+        </div>
+      </div>
+
+      ${selfMember ? `
+      <div class="clean-card">
+        <div class="card-header-clean">
+          <div class="card-title-clean">Rapor &amp; Tren Performa Pribadi (${state.activeMonth})</div>
+          <button onclick="openDetailModal('${selfMember.id}')" class="btn-clean btn-clean-outline" style="font-size: 0.72rem; padding: 0.3rem 0.7rem;">Lihat Rapor Lengkap</button>
+        </div>
+        <div class="ni-self-grid">
+          <div class="ni-score-box">
+            <div style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Skor Akhir Kamu</div>
+            <div class="ni-score-big">${selfData.combinedScore !== null ? selfData.combinedScore : '-'}</div>
+            <span class="badge-clean-grade ${selfPred.class}" style="margin-top: 0.2rem;">Predikat ${selfPred.grade}</span>
+            <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.3rem;">Nilai pribadi bersifat rahasia</div>
+          </div>
+          <div style="background: var(--bg-page); border-radius: 18px; padding: 0.85rem 1rem;">
+            <div style="font-size: 0.75rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.45rem;">Tren Performa Bulanan Kamu (Okt – Jan)</div>
+            <div style="height: 155px;">
+              <canvas id="chartNonImbangMain"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>` : ''}
+    `;
+
+    if (selfMember) {
+      const ctx = document.getElementById('chartNonImbangMain');
+      if (ctx) {
+        const scores = months.map(mon => {
+          const d = getMemberMonthData(selfMember, mon);
+          return d.combinedScore !== null ? d.combinedScore : 0;
+        });
+        state.charts.nonImbangMain = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['Okt', 'Nov', 'Des', 'Jan'],
+            datasets: [{
+              label: 'Skor Kamu',
+              data: scores,
+              borderColor: '#C8553D',
+              backgroundColor: 'rgba(200, 85, 61, 0.14)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 4,
+              pointBackgroundColor: '#C8553D'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 40, max: 100, ticks: { stepSize: 20 } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+    return;
+  }
+
+  // KADIV (Non-Imbang) Dashboard
+  const divMembers = state.members.filter(m => m.division === u.division);
+  const ratedKadiv = divMembers.filter(m => getMemberMonthData(m).kadivScore !== null).length;
+  const evaluated = divMembers.filter(m => getMemberMonthData(m).combinedScore !== null);
+  const avgDiv = evaluated.length > 0
+    ? Number((evaluated.reduce((acc, m) => acc + getMemberMonthData(m).combinedScore, 0) / evaluated.length).toFixed(1))
+    : 0;
+  const watchCount = evaluated.filter(m => getMemberMonthData(m).combinedScore < 70).length;
+
+  const quickRows = divMembers.map(m => {
+    const d = getMemberMonthData(m);
+    const pred = getPredicate(d.combinedScore);
+    const init = m.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return `
+      <div class="holiday-list-row" style="background: var(--bg-page); border-radius: 14px; padding: 0.65rem 0.8rem; margin-bottom: 0.5rem;">
+        <div class="ni-mini-avatar">${init}</div>
+        <div class="holiday-row-body">
+          <div class="holiday-row-title">${m.name}</div>
+          <div class="holiday-row-sub">${m.role} • Kadiv: <strong>${d.kadivScore ?? '-'}</strong> • Akhir: <strong style="color:var(--primary-terracotta);">${d.combinedScore ?? '-'}</strong></div>
+        </div>
+        <span class="badge-clean-grade ${pred.class}" style="margin-right: 0.25rem;">${pred.grade}</span>
+        <button onclick="openEvaluationModal('${m.id}', 'kadiv')" class="btn-clean btn-clean-primary" style="padding: 0.3rem 0.65rem; font-size: 0.72rem;">${d.kadivScore !== null ? 'Ubah' : '+ Nilai'}</button>
+        <button onclick="openDetailModal('${m.id}')" class="btn-clean btn-clean-outline" style="padding: 0.3rem 0.6rem; font-size: 0.72rem;">Rapor</button>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="ni-hero-banner">
+      <div>
+        <div class="ni-hero-kicker">${state.activeMonth} • Dashboard Ketua Divisi</div>
+        <div class="ni-hero-title">Halo, ${nick} 👋</div>
+        <div class="ni-hero-sub">Kelola penilaian anggota &amp; evaluasi program kerja khusus Divisi <strong>${u.division}</strong>.</div>
+      </div>
+      <div class="ni-hero-actions">
+        <button onclick="switchTab('members')" class="hero-cta-btn">Penilaian Staf</button>
+        <button onclick="switchTab('programs')" class="hero-cta-btn" style="background: rgba(255,255,255,0.2); color: #FFF; border: 1px solid rgba(255,255,255,0.45);">Program Kerja</button>
+      </div>
+    </div>
+
+    <div class="ni-stat-grid">
+      <div class="pastel-stat-tile pastel-tile-sage">
+        <div class="pastel-tile-icon">👥</div>
+        <div><div class="pastel-tile-val">${divMembers.length}</div><div class="pastel-tile-label">Total Staf</div></div>
+      </div>
+      <div class="pastel-stat-tile pastel-tile-peach">
+        <div class="pastel-tile-icon">📈</div>
+        <div><div class="pastel-tile-val">${avgDiv}</div><div class="pastel-tile-label">Rata-rata Divisi</div></div>
+      </div>
+      <div class="pastel-stat-tile pastel-tile-apricot">
+        <div class="pastel-tile-icon">✅</div>
+        <div><div class="pastel-tile-val">${ratedKadiv}/${divMembers.length}</div><div class="pastel-tile-label">Dinilai Kadiv</div></div>
+      </div>
+      <div class="pastel-stat-tile pastel-tile-mist">
+        <div class="pastel-tile-icon">👀</div>
+        <div><div class="pastel-tile-val">${watchCount}</div><div class="pastel-tile-label">Perlu Dipantau</div></div>
+      </div>
+    </div>
+
+    <div class="clean-card" style="margin-bottom: 1.15rem;">
+      <div class="card-header-clean">
+        <div class="card-title-clean">Perbandingan Skor Anggota Divisi ${u.division}</div>
+        <span style="font-size: 0.72rem; font-weight: 700; color: var(--primary-terracotta); background: var(--primary-terracotta-light); padding: 0.25rem 0.65rem; border-radius: 999px;">${state.activeMonth}</span>
+      </div>
+      <div style="height: 220px;">
+        <canvas id="chartNonImbangMain"></canvas>
+      </div>
+    </div>
+
+    <div class="clean-card">
+      <div class="card-header-clean">
+        <div class="card-title-clean">Aksi Cepat Penilaian Staf ${u.division}</div>
+        <a onclick="switchTab('members')" class="card-link-clean">Buka Tabel Lengkap →</a>
+      </div>
+      <div>${quickRows}</div>
+    </div>
+  `;
+
+  const ctx = document.getElementById('chartNonImbangMain');
+  if (ctx && divMembers.length > 0) {
+    state.charts.nonImbangMain = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: divMembers.map(m => m.name.split(' ')[0]),
+        datasets: [{
+          label: 'Skor Akhir',
+          data: divMembers.map(m => getMemberMonthData(m).combinedScore || 0),
+          backgroundColor: '#C8553D',
+          borderRadius: 10,
+          barThickness: 32
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, max: 100 } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
 }
